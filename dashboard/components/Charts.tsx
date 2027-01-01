@@ -9,10 +9,16 @@ const tick = { fontSize: 12, fill: "#56616a" };
 const box = { borderRadius: 8, border: "1px solid #dfe4e8", fontSize: 13 };
 
 /** Round axis steps (1, 2, 2.5 or 5 times a power of ten). */
-export function niceTicks(min: number, max: number): number[] {
+// A step is usable only if its label is not rounded: 2.5 must not be shown as 3
+const exact = (v: number, label: (v: number) => string) => {
+  const shown = label(v), value = parseFloat(shown.replace(/,/g, "")) * (shown.includes("%") ? 0.01 : shown.endsWith("k") ? 1000 : 1);
+  return Math.abs(value - v) < v * 1e-6;
+};
+
+export function niceTicks(min: number, max: number, label: (v: number) => string = String): number[] {
   const rough = (max - min || 1) / 4;
   const power = 10 ** Math.floor(Math.log10(rough));
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((v) => v >= rough)!;
+  const step = [1, 2, 2.5, 5, 10, 20, 50, 100].map((m) => m * power).find((v) => v >= rough && exact(v, label))!;
   const first = Math.floor(min / step + 1e-9), last = Math.ceil(max / step - 1e-9);
   return Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toPrecision(10)));
 }
@@ -27,11 +33,11 @@ export function Legend({ series }: { series: Series[] }) {
   );
 }
 
-export function Lines({ points, series, format, height = 300, fromZero = false, plan = false, focus = null, title }: {
-  points: Point[]; series: Series[]; format: (v: number) => string; height?: number; fromZero?: boolean; plan?: boolean; focus?: string | null; title: string;
+export function Lines({ points, series, format, height = 300, fromZero = false, plan = false, focus = null, title, axisFormat = format }: {
+  points: Point[]; series: Series[]; format: (v: number) => string; height?: number; fromZero?: boolean; plan?: boolean; focus?: string | null; title: string; axisFormat?: (v: number) => string;
 }) {
   const values = points.flatMap((p) => series.map((s) => Number(p[s.key])));
-  const ticks = niceTicks(fromZero ? 0 : Math.min(...values), Math.max(...values, plan ? 1 : -Infinity));
+  const ticks = niceTicks(fromZero ? 0 : Math.min(...values), Math.max(...values, plan ? 1 : -Infinity), axisFormat);
   return (
     <figure aria-label={title}>
       <Legend series={series} />
@@ -39,7 +45,7 @@ export function Lines({ points, series, format, height = 300, fromZero = false, 
         <LineChart data={points} margin={{ top: 12, right: 16, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke="#e9edf0" />
           <XAxis dataKey="x" tick={tick} tickLine={false} axisLine={{ stroke: "#cfd6dc" }} minTickGap={18} padding={{ left: 10, right: 10 }} />
-          <YAxis tick={tick} tickLine={false} axisLine={false} tickFormatter={format} width={48} {...axis(ticks)} />
+          <YAxis tick={tick} tickLine={false} axisLine={false} tickFormatter={axisFormat} width={48} {...axis(ticks)} />
           <Tooltip contentStyle={box} formatter={(v, name) => [format(Number(v)), name]} />
           {plan && <ReferenceLine y={1} stroke="#7d8890" label={{ value: "Plan", position: "insideBottomLeft", fontSize: 12, fill: "#56616a" }} />}
           {series.map((s) => (

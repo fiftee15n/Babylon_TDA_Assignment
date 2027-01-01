@@ -31,38 +31,44 @@ All the data work is in Python. No notebooks, SQL, Power Query or Power BI files
 
 ## The short answer
 
-**Jamuna needs action now. Padma, Meghna and Karnaphuli are broadly stable.**
+**Jamuna needs action now. Padma needs watching.** Padma's output slipped every month, from 99.4% to 95.6% of plan. Meghna and Karnaphuli are broadly stable.
 
 | What was measured at Jamuna                |      June |  November | What changed      |
 | ------------------------------------------ | --------: | --------: | ----------------- |
-| Work completed, compared with plan         |       97% |       77% | Down 20 points    |
+| Work completed, compared with plan         |     97.2% |     77.4% | Down 20 points    |
 | Pieces that failed the first quality check |      2.9% |      8.8% | 3 times higher    |
 | Overtime per person per day                | 1.4 hours | 3.3 hours | More than doubled |
 | Pieces made per person per day             |        29 |        30 | Almost the same   |
 | People at work each day                    |       158 |       121 | 37 fewer people   |
 | Safety incidents in the month              |         0 |        10 | 10 more           |
+| Working weeks longer than 60 hours         |        2% |       37% | Peaked at 51% in August |
 | Pieces short of plan each day              |       133 |     1,076 | 8 times higher    |
 | Overtime cost for each piece made          |   BDT 4.7 |  BDT 12.3 | More than doubled |
 | Payroll cost for each piece made           |  BDT 30.8 |  BDT 39.5 | 28% higher        |
 
 **What is going wrong**
 
-1. **Longer hours are not helping.** Overtime more than doubled, but each person makes about the same number of pieces. Output fell because fewer people are at work.
-2. **People are leaving.** Jamuna lost 49 people, about 32% of its staff. The other units lost 9% to 13%. Jamuna's Sewing team shrank from 101 to 66.
-3. **Some pay cannot be explained.** About BDT 1.26 million paid at Jamuna does not match staff or attendance records:
+1. **Safety is getting worse.** Jamuna had 27 safety incidents in six months. The other three units had 22 together. Its log also notes three fatigue complaints and two needle injuries marked "long shift".
+
+   In November, 37% of working weeks there were longer than 60 hours, the normal weekly limit. This **needs a compliance check**. It does not show that a law was broken.
+2. **Longer hours are not helping.** Overtime more than doubled, but each person makes about the same number of pieces. Output fell because fewer people are at work.
+3. **People are leaving.** Jamuna lost 49 people, about 32% of its staff. The other units lost 9% to 13%. Jamuna's Sewing team shrank from 101 to 66.
+4. **Some pay cannot be explained.** About BDT 1.26 million paid at Jamuna does not match staff or attendance records:
    - BDT 854,694 went in cash to 8 ID numbers that are not on the staff list.
    - BDT 403,870 went to 78 employees for overtime that attendance does not show.
 
    This pay needs checking. It is **not proof of fraud**.
 
-4. **Jamuna pays more for less.** From June to November its payroll rose 2% while output fell 20%. Leaving out the unexplained pay, each piece still cost more: BDT 36.3 in November against BDT 30.8 in June.
+5. **Jamuna pays more for less.** From June to November its payroll rose 2% while output fell 20%. Leaving out the unexplained pay, each piece still cost more: BDT 36.3 in November against BDT 30.8 in June.
 
 **What to do first**
 
-1. Check the unexplained pay before the next pay day.
-2. Refill the Sewing team.
-3. Reduce overtime step by step.
-4. Compare staff, attendance and pay records every month before paying salaries.
+1. Check safety and working hours at Jamuna.
+2. Check the unexplained pay before the next pay day.
+3. Hire about 43 people for Jamuna, Sewing first, and replace anyone else who leaves. About 33 would be enough if attendance returns to June's level.
+4. As new people join, bring overtime down to June's level of 1.4 hours a day.
+5. Compare staff, attendance and pay records every month before paying salaries.
+6. Find out why Padma's output is slipping.
 
 ## How the work was done
 
@@ -89,6 +95,7 @@ All the data work is in Python. No notebooks, SQL, Power Query or Power BI files
 | Payroll cost per piece | How much pay goes into each piece? |
 | Downtime per day | How much production time is lost? |
 | Safety incidents | Are people getting hurt? |
+| Working weeks over 60 hours | Are people working too long? |
 
 **Background numbers.** The main measures are calculated from these or explained by them.
 
@@ -130,6 +137,9 @@ The [full list of fixes](cleaned_data/data_quality_log.csv) gives the reason for
 - More than 8 hours of overtime in one day is a typing mistake.
 - Someone with no joining date joined just before their first day in attendance.
 - Turnover rate is the number of people who left ÷ the average of the starting and ending headcount.
+- A working week runs from Saturday to Thursday. Its length is 8 hours for each day present, plus overtime.
+- The normal weekly limit is 60 hours, overtime included. This comes from a [public guide](https://mihcm.com/blog/working-hours-overtime-and-attendance-compliance-in-bangladesh), not from the company's files.
+- The hiring estimate assumes each person keeps making as many pieces as in November.
 - Costs per piece use all pay recorded, including Jamuna's unexplained pay, unless stated.
 - The dashboard limits for "Act now" and "Watch" are my own judgement, not company targets.
 
@@ -137,6 +147,8 @@ The [full list of fixes](cleaned_data/data_quality_log.csv) gives the reason for
 
 - **The exact cause.** Overtime and quality problems grew together, but that does not prove one caused the other.
 - **Other possible reasons.** There was no information on orders, machines or product types.
+- **Whether any working-hours law was broken.** The company's files give no weekly limit, so Compliance should confirm which one applies.
+- **The exact number of injuries.** On 6 August the log notes a needle injury but counts no incident, so the true number may be higher.
 - **Why everyone left.** 9 of the 49 people who left Jamuna have no reason recorded.
 
 ## Can the numbers be trusted?

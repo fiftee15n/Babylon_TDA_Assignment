@@ -81,6 +81,16 @@ def test_headline_claims_are_true():
     assert all(j[a] > j[b] for a, b in zip(c.MONTHS[1:], c.MONTHS[2:])), "'further behind every month since July'"
     assert K["jamuna_ot_per_present_day_nov"] > 2 * K["jamuna_ot_per_present_day_jun"], "'more than doubled'"
     assert m.loc["U3"].pcs_per_person_day.between(29, 31).all(), "'about 30 pieces a day'"
+    padma = m.loc["U1"].output_vs_plan
+    assert all(padma[a] > padma[b] for a, b in zip(c.MONTHS, c.MONTHS[1:])), "'Padma has slipped every month'"
+    assert K["safety_by_unit"]["U3"] > K["others_safety_total"], "'more than the other three together'"
+    assert K["others_long_week_share_nov_max"] < .02
+    # Targets on the action slide must agree with the data
+    nov, jun = m.loc[("U3", "2026-11")], m.loc[("U3", "2026-06")]
+    for row, name in ((nov, "nov"), (jun, "jun")):
+        staff = nov.headcount_end + K[f"jamuna_hires_needed_{name}_attendance"]
+        assert staff * row.present / row.rostered * nov.pcs_per_person_day == pytest.approx(4750)
+    assert K["jamuna_ot_per_present_day_jul"] < 2 and K["jamuna_rework_rate_jul"] > .04, "2 hours was not low enough for 4% rework"
     others = m.drop("U3", level="unit")
     assert others.output_vs_plan.min() > .95 and others.rework_rate.max() < .035, "'broadly stable'"
     index = pd.DataFrame(WEB["jamunaIndex"])

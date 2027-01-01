@@ -4,7 +4,7 @@ export type Measure =
   | "output_vs_plan" | "rework_rate" | "ot_per_present_day" | "absence_rate"
   | "pcs_per_person_day" | "present_per_day" | "downtime_per_day" | "safety_incidents";
 /** These need payroll or HR data, so they exist by month only. */
-export type MonthlyMeasure = "turnover_rate" | "gap_per_day" | "ot_cost_per_piece" | "pay_cost_per_piece";
+export type MonthlyMeasure = "turnover_rate" | "gap_per_day" | "ot_cost_per_piece" | "pay_cost_per_piece" | "long_week_share";
 export type AnyMeasure = Measure | MonthlyMeasure;
 export type Status = "Act now" | "Watch" | "Stable";
 export type Values = Record<Measure, number>;
@@ -31,10 +31,10 @@ export const monthName = (m: string, style: "long" | "short" = "long") =>
   date(`${m}-01`).toLocaleDateString("en-US", { month: style, timeZone: "UTC" });
 export const dayName = (d: string) => date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
-export const monthOnly: AnyMeasure[] = ["ot_cost_per_piece", "pay_cost_per_piece", "turnover_rate", "gap_per_day"];
+export const monthOnly: AnyMeasure[] = ["ot_cost_per_piece", "pay_cost_per_piece", "turnover_rate", "gap_per_day", "long_week_share"];
 
 export const measures: Record<AnyMeasure, { label: string; meaning: string; format: (v: number) => string }> = {
-  output_vs_plan: { label: "Output vs plan", meaning: "Pieces produced ÷ pieces planned", format: (v) => pct(v) },
+  output_vs_plan: { label: "Output vs plan", meaning: "Pieces produced ÷ pieces planned", format: (v) => pct(v, 1) },
   rework_rate: { label: "Rework rate", meaning: "Pieces that failed the first quality check ÷ pieces produced", format: (v) => pct(v, 1) },
   ot_per_present_day: { label: "Overtime hours per person per day", meaning: "Recorded overtime hours ÷ days people were present", format: (v) => num(v, 1) },
   absence_rate: { label: "Absence rate", meaning: "Absent days ÷ all attendance records (present, absent and leave)", format: (v) => pct(v, 1) },
@@ -45,5 +45,6 @@ export const measures: Record<AnyMeasure, { label: string; meaning: string; form
   pay_cost_per_piece: { label: "Payroll cost per piece (BDT)", meaning: "Total net pay ÷ pieces produced", format: (v) => num(v, 1) },
   turnover_rate: { label: "Turnover rate", meaning: "People who left in the month ÷ average headcount that month", format: (v) => pct(v, 1) },
   gap_per_day: { label: "Production gap (pieces per day)", meaning: "Planned pieces − produced pieces, per working day. Below zero means ahead of plan", format: (v) => num(v) },
+  long_week_share: { label: "Working weeks over 60 hours", meaning: "Person-weeks above 60 hours, overtime included ÷ all person-weeks worked", format: (v) => pct(v, 1) },
   safety_incidents: { label: "Safety incidents", meaning: "Number of incidents logged", format: (v) => num(v) },
 };

@@ -153,6 +153,23 @@ def test_costs_gap_and_turnover(k, staff, payslips):
         assert left / ((start + end) / 2) == pytest.approx(k["turnover_by_unit"][f"U{u}"])
 
 
+def test_safety_and_long_weeks(k, punches):
+    days = {(unit(r["unit"]), day(r["log_date"])): r for r in sheet("unit_operations_log.xlsx")}
+    total = defaultdict(int)
+    for (u, _), r in days.items():
+        total[f"U{u}"] += r["safety_incidents"]
+    assert dict(total) == k["safety_by_unit"]
+    notes = [str(r["audit_remarks"]) for (u, _), r in days.items() if u == 3]
+    assert sum("Fatigue" in n for n in notes) == k["jamuna_fatigue_remarks"] and sum("Needle injury" in n for n in notes) == k["jamuna_needle_remarks"]
+    weeks = defaultdict(list)
+    for (e, d), (u, state, ot) in punches.items():
+        if u == 3 and state == "P":
+            weeks[e, (d - dt.date(2026, 5, 30)).days // 7].append((d, 8 + ot))      # 30 May 2026 is a Saturday
+    for m, tag in ((6, "jun"), (8, "aug"), (11, "nov")):
+        hours = [sum(h for _, h in w) for w in weeks.values() if max(d for d, _ in w).month == m]
+        assert sum(h > 60 for h in hours) / len(hours) == pytest.approx(k[f"jamuna_long_week_share_{tag}"])
+
+
 def test_log_reasons_are_true(staff, punches):
     """The quality log says nobody marked Active has attendance after their exit date."""
     for (e, d) in punches:

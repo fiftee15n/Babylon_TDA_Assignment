@@ -13,8 +13,8 @@ from .metrics import background, costs, status, summarise
 MEASURES = ["output_vs_plan", "rework_rate", "ot_per_present_day", "absence_rate", "pcs_per_person_day",
             "present_per_day", "downtime_per_day", "safety_incidents"]
 
-MONTHLY_MEASURES = ["turnover_rate", "gap_per_day", "ot_cost_per_piece", "pay_cost_per_piece"]
-SUMS = ["leavers", "headcount_start", "headcount_end", "ot_pay_bdt", "net_pay_bdt"]
+MONTHLY_MEASURES = ["turnover_rate", "gap_per_day", "ot_cost_per_piece", "pay_cost_per_piece", "long_week_share"]
+SUMS = ["leavers", "headcount_start", "headcount_end", "ot_pay_bdt", "net_pay_bdt", "person_weeks", "long_weeks"]
 
 
 def records(df):
@@ -30,18 +30,21 @@ def dashboard_data(public, kpis):
     others["present_per_day"] /= len(c.UNITS) - 1          # average of the other units, not their total
     sums = monthly[monthly.unit != "U3"].groupby("month")[SUMS].sum().reset_index()
     others = costs(others.merge(sums, on="month", validate="one_to_one"))
+    others["long_week_share"] = others.long_weeks / others.person_weeks
     others["gap_per_day"] /= len(c.UNITS) - 1
     j = monthly[monthly.unit == "U3"].sort_values("month")
     index = pd.DataFrame(dict(month=j.month, payroll=j.net_pay_bdt / j.net_pay_bdt.iloc[0] * 100, output=j.produced_pcs / j.produced_pcs.iloc[0] * 100))
     notes = daily[(daily.unit == "U3") & daily.audit_remarks.str.contains("OT sheet|punch", case=False)]
     notes = notes.assign(date=notes.date.dt.strftime("%Y-%m-%d"))[["date", "audit_remarks"]]
+    safety = daily[(daily.unit == "U3") & daily.audit_remarks.str.contains("Fatigue|Needle injury")]
+    safety = safety.assign(date=safety.date.dt.strftime("%Y-%m-%d"))[["date", "audit_remarks", "safety_incidents"]]
     extra = ["status", "leavers", "unmatched_pay_bdt", "unsupported_ot_bdt"]
     return dict(months=c.MONTHS, units=list(c.UNITS.values()), limits=dict(act=c.ACT_LIMITS, watch=c.WATCH_LIMITS), kpis=kpis,
                 monthly=records(monthly[["month", "unit_name", *MEASURES, *MONTHLY_MEASURES, *extra]]),
                 weekly=records(weekly[["week", "unit_name", *MEASURES]]),
                 others=records(others[["month", *MEASURES, *MONTHLY_MEASURES]]),
                 background=records(background(monthly)), workforce=records(public["workforce"]), jamunaIndex=records(index),
-                leavers=records(public["leavers"].query("unit == 'U3'")), remarks=records(notes),
+                leavers=records(public["leavers"].query("unit == 'U3'")), remarks=records(notes), safetyRemarks=records(safety),
                 otGaps=records(public["ot_gap_by_employee"]), unmatchedIds=records(public["unmatched_ids"]),
                 qualityLog=records(public["data_quality_log"]), rowCounts=records(public["row_counts"]))
 

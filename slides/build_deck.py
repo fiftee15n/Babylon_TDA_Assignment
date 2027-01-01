@@ -152,6 +152,10 @@ by = lambda unit, col: M[M.unit == unit].sort_values("month")[col].tolist()
 million = f"{K['questioned_pay_bdt'] / 1e6:.2f} million"
 extra_ot = f"{K['jamuna_extra_supported_ot_bdt_aug_nov'] / 1e6:.1f} million"
 left = K["leavers_by_unit"]
+safety = K["safety_by_unit"]
+hires, hires_best = (round(K[f"jamuna_hires_needed_{m}_attendance"]) for m in ("nov", "jun"))
+others_nov = M[(M.unit != "U3") & (M.month == "2026-11")]
+rows = pd.read_csv(c.PUBLIC_DIR / "row_counts.csv")
 LINE, COL, BAR, STACK = XL_CHART_TYPE.LINE_MARKERS, XL_CHART_TYPE.COLUMN_CLUSTERED, XL_CHART_TYPE.BAR_CLUSTERED, XL_CHART_TYPE.COLUMN_STACKED
 
 # 1 ---------------------------------------------------------------- title
@@ -166,31 +170,35 @@ text(s, .9, 3.6, 11, 1.2, ["People and operations review, June to November 2026"
 text(s, .9, 5.9, 11, .9, [[("Jahangir Alam Tamal", True)], "Trainee Data Analyst, Corporate HR & Operations"], 18, rgb("D5E2EC"))
 
 # 2 ---------------------------------------------------------------- answer
-s = slide_with("Jamuna needs action now; other units are broadly stable", f"""
-(About 2 minutes) If you remember one slide, make it this one. Three of our units are running close to plan. Jamuna is not. It went from {pct(K['jamuna_output_vs_plan_jun'])} of plan in June to {pct(K['jamuna_output_vs_plan_nov'])} in November. {left['U3']} people left, most of them from Sewing. And about BDT {million} of its pay cannot be matched to HR or attendance records.
+s = slide_with("Jamuna needs action now; Padma needs watching", f"""
+(About 2 minutes) If you remember one slide, make it this one. Jamuna went from {pct(K['jamuna_output_vs_plan_jun'], 1)} of plan in June to {pct(K['jamuna_output_vs_plan_nov'], 1)} in November. It had {safety['U3']} safety incidents, more than the other three units together, who had {K['others_safety_total']}. {left['U3']} people left, most of them from Sewing. And about BDT {million} of its pay cannot be matched to HR or attendance records.
 I want to be careful here: unmatched means unverified. It does not mean proven fraud.
-Small watch point: Padma slipped slowly from {pct(K['padma_output_jun'])} to {pct(K['padma_output_nov'])}. Karnaphuli had higher absence in October, and it has since recovered.""")
+Padma is not in trouble, but its output slipped every single month, from {pct(K['padma_output_jun'], 1)} to {pct(K['padma_output_nov'], 1)}. That is just under my 96% watch line. Meghna and Karnaphuli are broadly stable. Karnaphuli had higher absence in October, and it has since recovered.""")
 for i, (big, head, small) in enumerate((
-        (pct(K["jamuna_output_vs_plan_nov"]), "of plan in November", f"Down from {pct(K['jamuna_output_vs_plan_jun'])} in June. The other units reached {pct(M[(M.unit != 'U3') & (M.month == '2026-11')].output_vs_plan.min())} to {pct(M[(M.unit != 'U3') & (M.month == '2026-11')].output_vs_plan.max())}."),
-        (str(left["U3"]), "people left in six months", f"Other units lost {min(left['U1'], left['U2'], left['U4'])} to {max(left['U1'], left['U2'], left['U4'])} each. {K['jamuna_leavers_sewing']} of Jamuna's leavers were in Sewing."),
-        (f"{K['questioned_pay_bdt'] / 1e6:.2f}m", "BDT of pay to verify", "Paid since August without matching HR or attendance records. None in other units."))):
-    x = .6 + i * 4.1
-    panel(s, x, 1.75, 3.85, 3.1)
-    text(s, x + .3, 1.95, 3.3, 1.0, [big], 60, RED, True)
-    text(s, x + .3, 3.05, 3.3, .4, [head], 20, INK, True)
-    text(s, x + .3, 3.55, 3.3, 1.4, [small], 16, SOFT)
-text(s, .6, 5.6, 12.1, 1.2, [[("Act first on: ", True), ("verifying the pay, rebuilding Jamuna's Sewing team, and bringing its overtime down.", False)]], 22)
+        (pct(K["jamuna_output_vs_plan_nov"], 1), "of plan in November", f"Down from {pct(K['jamuna_output_vs_plan_jun'], 1)} in June. Other units: {pct(others_nov.output_vs_plan.min(), 1)} to {pct(others_nov.output_vs_plan.max(), 1)}."),
+        (str(safety["U3"]), "safety incidents", f"From {K['jamuna_safety_incidents_jun']:.0f} in June to {K['jamuna_safety_incidents_nov']:.0f} in November. The other three units had {K['others_safety_total']} together."),
+        (str(left["U3"]), "people left", f"Other units lost {min(left['U1'], left['U2'], left['U4'])} to {max(left['U1'], left['U2'], left['U4'])} each. {K['jamuna_leavers_sewing']} of Jamuna's leavers were in Sewing."),
+        (f"{K['questioned_pay_bdt'] / 1e6:.2f}m", "BDT of pay to verify", "No matching HR or attendance records since August. None in other units."))):
+    x = .6 + i * 3.1
+    panel(s, x, 1.65, 2.85, 3.15)
+    text(s, x + .22, 1.85, 2.5, .9, [big], 44, RED, True)
+    text(s, x + .22, 2.75, 2.5, .4, [head], 18, INK, True)
+    text(s, x + .22, 3.2, 2.45, 1.5, [small], 15, SOFT)
+text(s, .6, 5.15, 12.1, 1.9, [
+    [("Padma: ", True), (f"output slipped every month, from {pct(K['padma_output_jun'], 1)} to {pct(K['padma_output_nov'], 1)} of plan. Meghna and Karnaphuli are broadly stable.", False)],
+    [("Act first at Jamuna: ", True), ("make work safer, verify the pay, rebuild the Sewing team and bring overtime down.", False)]], 20, space=10)
 
 # 3 ---------------------------------------------------------------- comparison
 s = slide_with("Jamuna has fallen further behind plan every month since July", f"""
-(About 2 minutes) Each line is pieces produced against pieces planned. In June all four units were within a few points of each other. Jamuna then drops every month from August. The table shows November: Jamuna's rework is about three times the other units, and it had {K['jamuna_safety_incidents_nov']:.0f} safety incidents in the month.
-Useful contrast: Meghna also raised overtime in October, to {K['meghna_ot_per_present_day_oct']:.1f} hours. It hit {pct(K['meghna_output_vs_plan_oct'])} of plan and rework did not rise. So a short, moderate push can work. A long one at Jamuna did not.""")
+(About 2 minutes) Each line is pieces produced against pieces planned. In June all four units were within a few points of each other. Jamuna then drops every month from August. The table shows November: Jamuna's rework is about three times the other units. Padma's line is easy to miss, but it has gone down every month.
+Useful contrast: Meghna also raised overtime in October, to {K['meghna_ot_per_present_day_oct']:.1f} hours. It hit {pct(K['meghna_output_vs_plan_oct'])} of plan and rework did not rise. So a short, moderate push can work. A long one at Jamuna did not.
+If asked whether the numbers can be trusted: I cleaned {rows.raw_rows.sum():,} raw rows and removed {rows.duplicates_removed.sum():,} repeats. I corrected a value only when other data proved the right answer, and every rule is logged in the dashboard. The headline numbers were counted a second time with separate code, and they match.""")
 chart(s, LINE, .6, 1.6, 6.9, 5.3, SHORT, {n: by(u, "output_vs_plan") for u, n in c.UNITS.items()}, "0%", COLOUR, "Output as a share of plan", low=.7, high=1.1, step=.1)
 nov = M[M.month == "2026-11"].set_index("unit")
 text(s, 7.9, 1.6, 4.9, .35, ["November at a glance"], 16, INK, True)
-table(s, 7.9, 2.1, [1.45, 1.1, 1.1, 1.15], [["Unit", "Rework", "Absence", "Overtime"]] + [
-    [n, pct(nov.rework_rate[u], 1), pct(nov.absence_rate[u], 1), f"{nov.ot_per_present_day[u]:.1f} h"] for u, n in c.UNITS.items()], 16, .52, (1, 2, 3))
-text(s, 7.9, 4.8, 4.8, .4, ["Overtime is hours per person per day"], 12, SOFT)
+table(s, 7.9, 2.1, [1.2, .85, .85, .9, 1.05], [["Unit", "Output", "Rework", "Absence", "Overtime"]] + [
+    [n, pct(nov.output_vs_plan[u], 1), pct(nov.rework_rate[u], 1), pct(nov.absence_rate[u], 1), f"{nov.ot_per_present_day[u]:.1f} h"] for u, n in c.UNITS.items()], 14, .52, (1, 2, 3, 4))
+text(s, 7.9, 4.8, 4.8, .4, ["Output is share of plan. Overtime is hours per person per day."], 12, SOFT)
 text(s, 7.9, 5.35, 4.8, 1.5, [[("Meghna shows a contrast: ", True), (f"overtime rose to {K['meghna_ot_per_present_day_oct']:.1f} hours in October, output reached {pct(K['meghna_output_vs_plan_oct'])} and rework stayed at {pct(K['meghna_rework_rate_oct'], 1)}.", False)]], 17)
 
 # 4 ---------------------------------------------------------------- overtime
@@ -226,11 +234,30 @@ text(s, 10.15, 2.5, 2.45, 1.4, ["people in Jamuna Sewing, start of June to end o
 panel(s, 9.95, 4.35, 2.8, 2.45)
 text(s, 10.15, 4.5, 2.45, 2.2, [[("The whole team is affected. ", True), ("Leavers worked about the same overtime as those who stayed.", False)]], 16)
 
-# 6 ---------------------------------------------------------------- pay
+# 6 ---------------------------------------------------------------- safety and working hours
+s = slide_with("Jamuna's long weeks and safety incidents both rose", f"""
+(About 2 minutes) This is the most urgent people issue. On the left is the share of working weeks longer than 60 hours, counting overtime. It went from {pct(K['jamuna_long_week_share_jun'])} in June to {pct(K['jamuna_long_week_share_aug'])} in August, and was {pct(K['jamuna_long_week_share_nov'])} in November. No other unit was above 2% in November.
+On the right, safety incidents. Jamuna had {safety['U3']} in six months. The other three units had {K['others_safety_total']} together. The audit log also records {K['jamuna_fatigue_remarks']} fatigue complaints and {K['jamuna_needle_remarks']} needle injuries marked "long shift". On 6 August a needle injury is noted but the incident count is zero, so the real number may be higher.
+On the law, I am not saying a rule was broken. The normal weekly ceiling in Bangladesh is 60 hours including overtime. That limit comes from a public guide, not from our files. So it needs a compliance check.
+If asked about exceptions: the Dhaka Tribune reported in April 2026 that some limits were waived for a time for export garment factories. The dates in the report are unclear, so Compliance should confirm from the official notice whether it applies to us.
+The two rose together. That is a pattern, not proof that long hours caused the injuries. Long weeks also eased a little after August while incidents kept rising.
+How I counted: 8 hours for each day present plus recorded overtime, per person, Saturday to Thursday.""")
+chart(s, COL, .6, 1.6, 5.9, 3.45, SHORT, {"Jamuna": by("U3", "long_week_share")}, "0%", COLOUR, "Jamuna: share of working weeks over 60 hours", legend=False, low=0, labels=True, axis=False)
+three = M[M.unit != "U3"].groupby("month").safety_incidents.sum().tolist()
+chart(s, COL, 6.85, 1.6, 5.9, 3.45, SHORT, {"Jamuna": by("U3", "safety_incidents"), "Other three units together": three}, "0", {"Jamuna": RED, "Other three units together": GREY}, "Safety incidents each month", low=0, labels=True, axis=False)
+for i, (head, small) in enumerate((("In Jamuna's audit log", f"{K['jamuna_fatigue_remarks']} fatigue complaints and {K['jamuna_needle_remarks']} needle injuries marked \"long shift\". One injury was not counted as an incident, so the true total may be higher."),
+                                   ("Needs a compliance check", "60 hours a week, overtime included, is the normal limit in Bangladesh. Compliance should confirm what applies to Jamuna."))):
+    x = .6 + i * 6.25
+    panel(s, x, 5.25, 5.9, 1.4)
+    text(s, x + .25, 5.37, 5.4, .4, [head], 18, NAVY, True)
+    text(s, x + .25, 5.78, 5.4, .8, [small], 15, SOFT)
+text(s, .6, 6.82, 12.1, .3, ["The 60-hour limit comes from a public guide (MiHCM, 2026), not from company files."], 12, SOFT)
+
+# 7 ---------------------------------------------------------------- pay
 DEEP, PALE = rgb("8F1D1D"), rgb("EE8A7D")
 names = ("IDs not in HR or attendance", "Overtime above attendance records")
 s = slide_with(f"BDT {million} of Jamuna's pay needs to be verified", f"""
-(About 2.5 minutes) I compared three systems that should agree: HR, attendance and payroll. In three units they do. At Jamuna, two gaps open in August and continue every month.
+(About 2 minutes) I compared three systems that should agree: HR, attendance and payroll. In three units they do. At Jamuna, two gaps open in August and continue every month.
 First, {K['unmatched_ids']} IDs were paid BDT {K['unmatched_pay_bdt']:,.0f}, always in cash. They are not in the HR master and have no attendance.
 Second, {K['unsupported_ot_employees']} real employees were paid for {K['unsupported_ot_hours']:,.0f} more overtime hours than attendance shows, worth BDT {K['unsupported_ot_bdt']:,.0f}.
 Is it just messy data? Unlikely. Absent days agree in all {K['reconciliation']['employee_months_compared']:,} employee-months I compared, and overtime agrees elsewhere apart from {K['reconciliation']['ot_small_gaps']} one-hour differences.
@@ -243,37 +270,26 @@ for i, (big, small) in enumerate(((f"BDT {K['unmatched_pay_bdt']:,.0f}", f"paid 
     text(s, 8.15, 2.27 + i * 1.75, 4.4, .8, [small], 16, SOFT)
 text(s, 7.9, 5.25, 4.85, 1.6, [[("Unverified, not proven wrong. ", True), ("Late registration or missing paperwork could explain some of it. The other three units have no such gaps.", False)]], 17)
 
-# 7 ---------------------------------------------------------------- confidence
-s = slide_with("How far you can trust these numbers", f"""
-(About 1.5 minutes) The raw files were messy: different unit names, mixed date formats, more than a thousand repeated rows, and some values ten times too big. I corrected a value only when other data proved the right answer, and logged every rule. The headline numbers were counted a second time with separate code, and they match.
-What I cannot tell you: the cause. Six months shows a pattern, not proof. I have no data on orders, machines or product types. A harder product at Jamuna, for example, could also raise rework. That is worth asking the production team.""")
-rows = pd.read_csv(c.PUBLIC_DIR / "row_counts.csv")
-cards = (("What supports them", [f"{rows.raw_rows.sum():,} raw rows cleaned, with {rows.duplicates_removed.sum():,} repeats removed",
-                                "Absent days match between payroll and attendance in every month compared",
-                                "Headline numbers recounted with separate code"], rgb("1B6B32")),
-         ("What to keep in mind", ["Six months shows patterns, not proof of cause", "No data on orders, machines or product types",
-                                   "Some exit reasons are blank, and attendance may also contain errors"], rgb("8A5A00")))
-for i, (head, points, col) in enumerate(cards):
-    x = .6 + i * 6.2
-    panel(s, x, 1.7, 5.95, 3.7)
-    text(s, x + .35, 1.95, 5.3, .5, [head], 24, col, True)
-    text(s, x + .35, 2.75, 5.3, 3.0, points, 19, INK, space=14)
-text(s, .6, 5.75, 12.1, .6, ["Every correction, with its reason, is listed in the dashboard under \"Data and method\"."], 16, SOFT)
-
 # 8 ---------------------------------------------------------------- actions
 s = slide_with("Decisions needed today, and what happens next", f"""
-(About 2 minutes) I am asking for three decisions. One, an independent check of the questioned pay, run by people outside Jamuna. Two, approval to refill {K['jamuna_sewing_start'] - K['jamuna_sewing_end']} Sewing positions, by hiring or by lending staff. Three, a temporary lower plan for Jamuna while the team is rebuilt, because {K['jamuna_plan_per_day']:,.0f} pieces a day was set for a larger team.
+(About 2 minutes) I am asking for four decisions. One, a safety and working-hours check at Jamuna, starting now. Two, an independent check of the questioned pay, run by people outside Jamuna. Three, approval to hire for Jamuna, Sewing first. Four, a temporary lower plan while the team is rebuilt, because {K['jamuna_plan_per_day']:,.0f} pieces a day was set for a larger team.
+Why {hires} people, not {K['jamuna_sewing_start'] - K['jamuna_sewing_end']}? Sewing is down {K['jamuna_sewing_start'] - K['jamuna_sewing_end']}, but some people are absent each day. To have {K['jamuna_people_needed_per_day']:.0f} at work, Jamuna needs about {hires} more employees at November's attendance, or about {hires_best} if attendance returns to June's level. That is a net number: {K['jamuna_leavers_month_low']} to {K['jamuna_leavers_month_high']} people have left each month since August, and they must be replaced too. If output per person goes back to June's pace when overtime falls, the need is nearer {K['jamuna_people_needed_june_pace']:.0f} at work.
+Why overtime at {K['jamuna_ot_per_present_day_jun']:.1f} hours, not 2? In July overtime was {K['jamuna_ot_per_present_day_jul']:.1f} hours and rework was already {pct(K['jamuna_rework_rate_jul'], 1)}. In June it was {K['jamuna_ot_per_present_day_jun']:.1f} hours and {pct(K['jamuna_rework_rate_jun'], 1)}. Lower overtime alone may not bring rework down, so we should watch both.
 On holding cash: verify in person first, and pay genuine workers straight away. Nobody should lose wages they earned.
+What I cannot tell you is the cause. Six months shows a pattern, not proof, and I have no data on orders, machines or product types.
 The owners and dates are my suggestions. Please change them if someone else is better placed. Thank you. I am happy to take questions.""")
-text(s, .6, 1.5, 12.1, .5, [[("Please approve: ", True), ("an independent pay check, refilling Sewing, and a temporary lower plan for Jamuna.", False)]], 20)
-table(s, .6, 2.25, [4.9, 2.6, 2.0, 2.6], [
+text(s, .6, 1.4, 12.1, .8, [[("Please approve: ", True), ("a safety and working-hours check, an independent pay check, hiring for Jamuna, and a temporary lower plan for Jamuna.", False)]], 18)
+table(s, .6, 2.2, [5.2, 2.5, 1.7, 2.7], [
     ["Action", "Suggested owner", "By", "Success looks like"],
+    ["Check safety, incident records and weeks over 60 hours", "Compliance, Jamuna manager", "15 January", "Legal limit confirmed; causes fixed"],
     [f"Verify the {K['unmatched_ids']} cash-paid IDs in person; pay genuine workers at once", "Internal Audit, HR", "Next pay run", "Every paid ID is in HR"],
     [f"Review overtime paid to {K['unsupported_ot_employees']} employees", "Internal Audit, Payroll", "31 January", "Paid hours match records"],
-    [f"Refill {K['jamuna_sewing_start'] - K['jamuna_sewing_end']} Sewing positions", "HR, Jamuna manager", "31 March", f"About {K['jamuna_people_needed_per_day']:.0f} at work a day"],
-    ["Bring overtime down in steps to 2 hours a day", "Jamuna manager", "28 February", "Rework below 4%"],
-    ["Match HR, attendance and payroll before every pay run", "Payroll", "January pay", "No unexplained gaps"]], 16, .68)
-text(s, .6, 6.6, 12.1, .4, ["Owners, dates and targets are the analyst's suggestions, for management to confirm."], 14, SOFT)
+    [f"Hire about {hires} people net, Sewing first ({hires_best} if attendance recovers)", "HR, Jamuna manager", "31 March", f"About {K['jamuna_people_needed_per_day']:.0f} at work a day"],
+    [f"As people join, cut overtime to June's {K['jamuna_ot_per_present_day_jun']:.1f} hours a day", "Jamuna manager", "31 March", "Rework below 4%"],
+    ["Match HR, attendance and payroll before every pay run", "Payroll", "January pay", "No unexplained gaps"],
+    ["Find out why Padma's output slips each month", "Padma manager", "31 January", "Output back above 96%"]], 14, .54)
+text(s, .6, 6.7, 12.1, .6, ["Owners, dates and targets are the analyst's suggestions. Six months of data shows patterns, not proof of cause. "
+                            "There was no data on orders, machines or product types."], 13, SOFT)
 
 out = Path(__file__).parent / "Unit_Performance_Review.pptx"
 prs.core_properties.title, prs.core_properties.author = "Unit performance review, June to November 2026", "Jahangir Alam Tamal"

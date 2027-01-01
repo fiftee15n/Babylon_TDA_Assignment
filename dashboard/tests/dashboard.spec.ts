@@ -31,7 +31,7 @@ test("unit cards match the pipeline for every month", async ({ page }) => {
     await page.getByRole("group", { name: "Month" }).getByRole("button", { name: short }).click();
     for (const row of data.monthly.filter((r) => r.month === month)) {
       const card = page.getByTestId(`card-${row.unit_name}`);
-      await expect(card.locator(".big")).toHaveText(pct(row.output_vs_plan));
+      await expect(card.locator(".big")).toHaveText(pct(row.output_vs_plan, 1));
       await expect(card).toContainText(row.status);
       await expect(page.getByTestId("bars-rework_rate").locator("figure")).toHaveAttribute("aria-label", new RegExp(`${row.unit_name} ${pct(row.rework_rate, 1)}`));
     }
@@ -42,22 +42,22 @@ test("every measure works by month and by week", async ({ page }) => {
   await open(page, "Compare units");
   const select = page.getByLabel("Measure");
   const values = await select.locator("option").evaluateAll((o) => o.map((x) => (x as HTMLOptionElement).value));
-  expect(values.length).toBe(12);
-  const monthOnly = ["turnover_rate", "gap_per_day", "ot_cost_per_piece", "pay_cost_per_piece"];
+  expect(values.length).toBe(13);
+  const monthOnly = ["turnover_rate", "gap_per_day", "ot_cost_per_piece", "pay_cost_per_piece", "long_week_share"];
   for (const grain of ["Month", "Week"]) {
     await select.selectOption("output_vs_plan");
     await page.getByRole("button", { name: grain, exact: true }).click();
     for (const v of values) {
       await select.selectOption(v);
       await expect(page.locator(".recharts-line")).toHaveCount(4);
-      await expect(page.getByText("Shown by month only")).toHaveCount(monthOnly.includes(v) ? 1 : 0);
+      await expect(page.getByText("This measure is shown by month only")).toHaveCount(monthOnly.includes(v) ? 1 : 0);
     }
   }
 });
 
 test("every bar chart shows the pipeline's value for each unit", async ({ page }) => {
   const one = (v: number) => v.toFixed(1), whole = (v: number) => (Math.round(v) || 0).toLocaleString("en-GB");
-  const panels = { rework_rate: (v: number) => pct(v, 1), absence_rate: (v: number) => pct(v, 1), ot_per_present_day: one, safety_incidents: whole, leavers: whole,
+  const panels = { rework_rate: (v: number) => pct(v, 1), absence_rate: (v: number) => pct(v, 1), ot_per_present_day: one, safety_incidents: whole, long_week_share: (v: number) => pct(v, 1),
     turnover_rate: (v: number) => pct(v, 1), gap_per_day: whole, ot_cost_per_piece: one, pay_cost_per_piece: one };
   for (const [label, month] of [["Jun", "2026-06"], ["Oct", "2026-10"], ["Nov", "2026-11"]]) {
     await page.getByRole("group", { name: "Month" }).getByRole("button", { name: label }).click();
@@ -76,6 +76,17 @@ test("clicking a unit highlights it and clicking again clears it", async ({ page
   await expect(dim).toHaveCount(3);
   await card.click();
   await expect(dim).toHaveCount(0);
+});
+
+test("safety section shows the log remarks and both totals", async ({ page }) => {
+  await open(page, "Inside Jamuna");
+  await expect(page.getByRole("region", { name: "Safety remarks" }).locator("tbody tr")).toHaveCount(5);
+  await expect(page.getByText(`${data.kpis.safety_by_unit.U3} safety incidents`).last()).toBeVisible();
+  await expect(page.getByText("This is not a finding that the law was broken.")).toBeVisible();
+  const axis = page.getByRole("heading", { name: "Safety incidents each month" }).locator("..").locator(".recharts-yAxis-tick-labels text");
+  const ticks = (await axis.allTextContents()).map(Number);
+  expect(ticks.length).toBeGreaterThan(2);
+  expect(new Set(ticks.slice(1).map((t, i) => t - ticks[i])).size).toBe(1);      // even steps, so no label was rounded
 });
 
 test("background numbers change with the period and are all explained", async ({ page }) => {

@@ -60,23 +60,23 @@ function Table({ head, rows, numeric = [], label, size = "" }: {
 function UnitCard({ row, focus, onFocus }: { row: MonthRow; focus: string | null; onFocus: (u: string) => void }) {
   const [cls, icon] = BADGE[row.status];
   const before = monthly.filter((r) => r.unit_name === row.unit_name && r.month < row.month).at(-1);
-  const change = before ? Math.round(row.output_vs_plan * 100) - Math.round(before.output_vs_plan * 100) : null;
+  const change = before ? Math.round(row.output_vs_plan * 1000) - Math.round(before.output_vs_plan * 1000) : null;   // tenths of a point
   return (
     <button type="button" className="card unit" data-testid={`card-${row.unit_name}`} aria-pressed={focus === row.unit_name} onClick={() => onFocus(row.unit_name)}>
       <span className="top"><b>{row.unit_name}</b><span className={`badge ${cls}`}>{icon} {row.status}</span></span>
       <Gauge value={row.output_vs_plan} colour={colour[row.unit_name]} />
-      <span className="big">{pct(row.output_vs_plan)}</span>
-      <span className="soft">of plan{change === null ? "" : change === 0 ? " · same as last month" : ` · ${change > 0 ? "▲" : "▼"} ${Math.abs(change)} point${Math.abs(change) === 1 ? "" : "s"} from ${monthName(before!.month, "short")}`}</span>
+      <span className="big">{pct(row.output_vs_plan, 1)}</span>
+      <span className="soft">of plan{change === null ? "" : change === 0 ? " · same as last month" : ` · ${change > 0 ? "▲" : "▼"} ${num(Math.abs(change) / 10, 1)} points from ${monthName(before!.month, "short")}`}</span>
     </button>
   );
 }
 
-const PANEL: { measure: AnyMeasure | "leavers"; title: string; format: (v: number) => string; limit?: number }[] = [
+const PANEL: { measure: AnyMeasure; title: string; format: (v: number) => string; limit?: number }[] = [
   { measure: "rework_rate", title: "Rework rate", format: (v) => pct(v, 1), limit: data.limits.act.rework_rate },
   { measure: "absence_rate", title: "Absence rate", format: (v) => pct(v, 1), limit: data.limits.act.absence_rate },
   { measure: "ot_per_present_day", title: "Overtime hours per person per day", format: (v) => num(v, 1) },
   { measure: "safety_incidents", title: "Safety incidents", format: (v) => num(v) },
-  { measure: "leavers", title: "People who left", format: (v) => num(v) },
+  { measure: "long_week_share", title: "Working weeks over 60 hours", format: (v) => pct(v, 1) },
   { measure: "turnover_rate", title: "Turnover rate", format: (v) => pct(v, 1) },
   { measure: "gap_per_day", title: "Production gap, pieces per day", format: (v) => num(v) },
   { measure: "ot_cost_per_piece", title: "Overtime cost per piece, BDT", format: (v) => num(v, 1) },
@@ -90,6 +90,7 @@ function Overview() {
   const now = monthly.filter((r) => r.month === month);
   const pieces = data.background.filter((r) => r.month === month);
   const actions = [
+    [`0 → ${k.jamuna_safety_incidents_nov}`, "Check safety and working hours at Jamuna", `Incidents a month, June to November. ${pct(k.jamuna_long_week_share_nov)} of working weeks were over 60 hours in November`],
     [`${k.unmatched_ids} + ${k.unsupported_ot_employees}`, "Verify the questioned pay", `${k.unmatched_ids} unknown IDs paid in cash, ${k.unsupported_ot_employees} employees with extra overtime`],
     [`${k.jamuna_sewing_start} → ${k.jamuna_sewing_end}`, "Rebuild Jamuna's Sewing team", "People in Sewing, June to November"],
     [`${num(k.jamuna_ot_per_present_day_jun, 1)} → ${num(k.jamuna_ot_per_present_day_nov, 1)} h`, "Bring overtime down in steps", "Overtime per person per day, with no extra output"],
@@ -107,7 +108,7 @@ function Overview() {
       <div className="board two">
         <div className="card">
           <h2>Jamuna has fallen further behind plan every month since July</h2>
-          <Lines title="Output vs plan by unit and month" points={monthPoints("output_vs_plan")} series={toSeries(data.units)} format={(v) => pct(v)} plan focus={focus} height={285} />
+          <Lines title="Output vs plan by unit and month" points={monthPoints("output_vs_plan")} series={toSeries(data.units)} format={(v) => pct(v, 1)} axisFormat={(v) => pct(v)} plan focus={focus} height={360} />
         </div>
         <div className="card">
           <h2>Where to act first</h2>
@@ -163,13 +164,13 @@ function Compare() {
         <div className="field" role="group" aria-label="Units"><span>Units</span>
           <div className="choice">{data.units.map((u) => <button key={u} type="button" aria-pressed={units.includes(u)} onClick={() => toggle(u)}>{u}</button>)}</div>
         </div>
-        {noWeeks ? <p className="soft" style={{ margin: 0 }}>Shown by month only: payroll and headcount are monthly.</p>
+        {noWeeks ? <p className="soft" style={{ margin: 0 }}>This measure is shown by month only.</p>
           : <Choice label="Show by" options={["Month", "Week"] as const} value={grain} onChange={setGrain} />}
       </div>
       <h2>{m.label}</h2><p className="soft">{m.meaning}</p>
       {units.length === 0 ? <p className="note">Choose at least one unit.</p> : (
         <>
-          <Lines title={`${m.label} by unit`} points={grain === "Month" ? monthPoints(measure) : weekPoints(measure as Measure)} series={toSeries(units)} format={m.format}
+          <Lines title={`${m.label} by unit`} points={grain === "Month" ? monthPoints(measure) : weekPoints(measure as Measure)} series={toSeries(units)} format={m.format} axisFormat={measure === "output_vs_plan" ? (v) => pct(v) : m.format}
             height={360} plan={measure === "output_vs_plan"} fromZero={measure === "safety_incidents"} />
           {grain === "Week" && <p className="soft">Weeks start on Saturday. The first and last weeks have fewer working days.</p>}
           <section><h3>Monthly values</h3>
@@ -208,6 +209,24 @@ function InsideJamuna() {
       </div>
       <p className="soft" style={{ marginTop: 12, maxWidth: "none" }}>Both cost charts include Jamuna&apos;s unverified pay. Without it, November would be BDT {num(k.jamuna_ot_cost_per_piece_nov_matched, 1)} of overtime and BDT {num(k.jamuna_pay_cost_per_piece_nov_matched, 1)} of payroll per piece, still well above June.</p>
       <section>
+        <h2>Working weeks got longer, and safety got worse</h2>
+        <p>Jamuna had <b>{k.safety_by_unit.U3} safety incidents</b> in six months, more than the other three units together ({k.others_safety_total}). Weeks over 60 hours rose from {pct(k.jamuna_long_week_share_jun)} in June to {pct(k.jamuna_long_week_share_aug)} in August, and were {pct(k.jamuna_long_week_share_nov)} in November. No other unit was above {pct(Math.ceil(k.others_long_week_share_nov_max * 100) / 100)} in November.</p>
+        <div className="grid2">
+          <div><h3>Working weeks over 60 hours</h3>
+            <Lines title="Working weeks over 60 hours: Jamuna against other units" height={210} fromZero series={pair} format={(v) => pct(v, 1)} axisFormat={(v) => pct(v)}
+              points={jamuna.map((r, i) => ({ x: monthName(r.month, "short"), jamuna: r.long_week_share, others: others[i].long_week_share }))} /></div>
+          <div><h3>Safety incidents each month</h3>
+            <Lines title="Safety incidents: Jamuna against the other three units together" height={210} fromZero format={(v) => num(v)} series={[pair[0], { ...pair[1], label: "Other three units together" }]}
+              points={jamuna.map((r, i) => ({ x: monthName(r.month, "short"), jamuna: r.safety_incidents, others: others[i].safety_incidents }))} /></div>
+          <div><h3>Fatigue and injury remarks in Jamuna&apos;s log</h3>
+            <Table label="Safety remarks" size="full" head={["Date", "Remark", "Incidents logged that day"]} numeric={[2]} rows={data.safetyRemarks.map((r) => [dayName(r.date), r.audit_remarks, r.safety_incidents])} />
+            <p className="soft" style={{ marginTop: 10 }}>On 6 August a needle injury is noted but no incident is counted, so the true number may be higher.</p></div>
+          <div className="note" style={{ margin: 0 }}><h3>Needs a compliance check</h3>
+            <p>Bangladesh&apos;s normal weekly limit is <a href="https://mihcm.com/blog/working-hours-overtime-and-attendance-compliance-in-bangladesh">60 hours, overtime included</a>. This comes from a public guide, not from company files.</p>
+            <p>Compliance should confirm which limit applies to Jamuna. This is not a finding that the law was broken.</p></div>
+        </div>
+      </section>
+      <section>
         <h2>People are leaving, mostly from Sewing</h2>
         <div className="controls"><Choice label="Show leavers by" options={["Reason", "Department", "Month"] as const} value={by} onChange={setBy} /></div>
         <div className="grid2">
@@ -233,7 +252,7 @@ function InsideJamuna() {
           <div className="stat"><span>Share of plan</span><b data-testid="share">{pct(expected / k.jamuna_plan_per_day)}</b></div>
           <div className="stat"><span>People needed for full plan</span><b>{num(k.jamuna_people_needed_per_day)} a day</b></div>
         </div>
-        <p className="soft" style={{ marginTop: 10 }}>Simple estimate: assumes each person keeps making November&apos;s {num(k.jamuna_pcs_per_person_day_nov, 1)} pieces a day. New staff may take time to reach that.</p>
+        <p className="soft" style={{ marginTop: 10 }}>Simple estimate: assumes each person keeps making November&apos;s {num(k.jamuna_pcs_per_person_day_nov, 1)} pieces a day. New staff may take time to reach that. To have {num(k.jamuna_people_needed_per_day)} at work, Jamuna needs about {num(k.jamuna_hires_needed_nov_attendance)} more employees at November&apos;s attendance, or about {num(k.jamuna_hires_needed_jun_attendance)} if attendance returns to June&apos;s level. It must also replace the {k.jamuna_leavers_month_low} to {k.jamuna_leavers_month_high} people leaving each month.</p>
       </section>
     </>
   );
@@ -348,8 +367,8 @@ export default function Dashboard() {
   };
   return (
     <main>
-      <h1>Jamuna needs action now. The other three units are broadly stable.</h1>
-      <p>June to November 2026. Jamuna&apos;s output fell from <b>{pct(k.jamuna_output_vs_plan_jun)}</b> to <b>{pct(k.jamuna_output_vs_plan_nov)}</b> of plan, and <b>{million(k.questioned_pay_bdt)}</b> of its pay does not match HR or attendance records.</p>
+      <h1>Jamuna needs action now. Padma needs watching.</h1>
+      <p>June to November 2026. Jamuna&apos;s output fell from <b>{pct(k.jamuna_output_vs_plan_jun, 1)}</b> to <b>{pct(k.jamuna_output_vs_plan_nov, 1)}</b> of plan, it had <b>{k.safety_by_unit.U3} safety incidents</b>, and <b>{million(k.questioned_pay_bdt)}</b> of its pay does not match HR or attendance records. Padma&apos;s output has slipped every month, from {pct(k.padma_output_jun, 1)} to {pct(k.padma_output_nov, 1)}. Meghna and Karnaphuli are broadly stable.</p>
       <div className="tabs" role="tablist" aria-label="Sections" onKeyDown={move}>
         {TABS.map((t) => <button key={t} id={`tab-${t}`} type="button" role="tab" aria-selected={t === tab} aria-controls="panel" tabIndex={t === tab ? 0 : -1} onClick={() => setTab(t)}>{t}</button>)}
       </div>

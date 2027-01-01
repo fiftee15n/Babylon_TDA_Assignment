@@ -31,9 +31,17 @@ def test_length_and_notes(slides):
 
 def test_numbers_match_the_pipeline(slides):
     deck = " ".join(words(s) for s in slides)
-    for expected in (f"{K['jamuna_output_vs_plan_nov']:.0%}", f"{K['questioned_pay_bdt'] / 1e6:.2f} million", f"{K['unmatched_pay_bdt']:,.0f}",
+    for expected in (f"{K['jamuna_output_vs_plan_nov']:.1%}", f"{K['padma_output_nov']:.1%}", f"{K['questioned_pay_bdt'] / 1e6:.2f} million", f"{K['unmatched_pay_bdt']:,.0f}",
                      f"{K['unsupported_ot_bdt']:,.0f}", f"{K['jamuna_sewing_start']} to {K['jamuna_sewing_end']}", str(K["leavers_by_unit"]["U3"])):
         assert expected in deck
+
+
+def test_safety_and_targets_are_on_the_slides(slides):
+    answer, safety, actions = (words(slides[i]) for i in (1, 5, 7))
+    assert "safety incidents" in answer and str(K["safety_by_unit"]["U3"]) in answer
+    assert "compliance check" in safety and "illegal" not in " ".join(words(s) for s in slides).lower()
+    assert f"Hire about {K['jamuna_hires_needed_nov_attendance']:.0f} people" in actions and "Check safety" in actions
+    assert f"{K['jamuna_ot_per_present_day_jun']:.1f} hours a day" in actions
 
 
 def test_nothing_runs_off_the_slide(slides):

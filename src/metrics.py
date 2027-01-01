@@ -124,7 +124,9 @@ def unit_monthly(data, daily, checks):
     w = w.groupby(["unit", "emp_id", "week"]).agg(hours=("hours", "sum"), last=("date", "max")).reset_index()
     w["month"] = w["last"].dt.strftime("%Y-%m")   # a week belongs to the month it ends in
     w["long"] = w.hours > c.LONG_WEEK_HOURS
-    m = m.merge(w.groupby(["month", "unit"]).long.mean().rename("long_week_share").reset_index(), validate="one_to_one")
+    weeks = w.groupby(["month", "unit"]).agg(person_weeks=("long", "size"), long_weeks=("long", "sum")).reset_index()
+    m = m.merge(weeks, on=["month", "unit"], validate="one_to_one")
+    m["long_week_share"] = m.long_weeks / m.person_weeks
     m.insert(2, "unit_name", m.unit.map(c.UNITS))
     return costs(m)
 
@@ -166,6 +168,21 @@ def headline_numbers(monthly, daily, data, checks, leaver_table):
     k["jamuna_shortfall_per_day_nov"] = float((last.planned_pcs - last.produced_pcs) / last.days)
     k["jamuna_plan_per_day"] = float(last.planned_pcs / last.days)
     k["jamuna_people_needed_per_day"] = float(k["jamuna_plan_per_day"] / last.pcs_per_person_day)
+    # Staffing target: turn "people at work" into "people employed" using the attendance rate
+    for name, row in (("nov", last), ("jun", first)):
+        k[f"jamuna_hires_needed_{name}_attendance"] = float(k["jamuna_people_needed_per_day"] / (row.present / row.rostered) - last.headcount_end)
+    k["jamuna_people_needed_june_pace"] = float(k["jamuna_plan_per_day"] / first.pcs_per_person_day)
+    k["jamuna_leavers_month_low"], k["jamuna_leavers_month_high"] = int(late.leavers.min()), int(late.leavers.max())
+    july, august = j.loc["2026-07"], j.loc["2026-08"]
+    k["jamuna_ot_per_present_day_jul"], k["jamuna_rework_rate_jul"] = float(july.ot_per_present_day), float(july.rework_rate)
+    # Safety and working hours
+    k["safety_by_unit"] = {u: int(v) for u, v in monthly.groupby("unit").safety_incidents.sum().items()}
+    k["others_safety_total"] = sum(v for u, v in k["safety_by_unit"].items() if u != "U3")
+    k["jamuna_long_week_share_aug"] = float(august.long_week_share)
+    k["others_long_week_share_nov_max"] = float(monthly.query("unit != 'U3' and month == '2026-11'").long_week_share.max())
+    remarks = daily[daily.unit == "U3"].audit_remarks
+    k["jamuna_fatigue_remarks"] = int(remarks.str.contains("Fatigue").sum())
+    k["jamuna_needle_remarks"] = int(remarks.str.contains("Needle injury").sum())
     # OT that attendance supports, above the June level
     supported = late.ot_pay_bdt - late.unsupported_ot_bdt - checks["unmatched"].groupby("month").ot_amount.sum()
     k["jamuna_extra_supported_ot_bdt_aug_nov"] = float((supported - first.ot_pay_bdt).sum())
