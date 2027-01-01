@@ -44,8 +44,8 @@
   "jamuna_pcs_per_hour_nov": 2.67852686770128,
   "jamuna_pcs_per_person_day_jun": 29.207299270072994,
   "jamuna_pcs_per_person_day_nov": 30.327301587301587,
-  "jamuna_long_week_share_jun": 0.020618556701030927,
-  "jamuna_long_week_share_nov": 0.37155297532656023,
+  "jamuna_long_week_share_jun": 0.0275049115913556,
+  "jamuna_long_week_share_nov": 0.46126126126126127,
   "jamuna_ot_pay_bdt_jun": 568804.0,
   "jamuna_ot_pay_bdt_nov": 1175770.0,
   "jamuna_gap_per_day_jun": 133.0,
@@ -93,7 +93,8 @@
   },
   "others_safety_total": 22,
   "jamuna_long_week_share_aug": 0.5145929339477726,
-  "others_long_week_share_nov_max": 0.01601164483260553,
+  "others_long_week_share_nov_max": 0.019927536231884056,
+  "others_long_week_unit_nov": "Meghna",
   "jamuna_fatigue_remarks": 3,
   "jamuna_needle_remarks": 2,
   "jamuna_extra_supported_ot_bdt_aug_nov": 1905229.8076923075,
@@ -148,7 +149,7 @@
    "gap_per_day": 24.346154,
    "ot_cost_per_piece": 4.640931,
    "pay_cost_per_piece": 34.27795,
-   "long_week_share": 0.005,
+   "long_week_share": 0.006667,
    "status": "Stable",
    "leavers": 2,
    "unmatched_pay_bdt": 0.0,
@@ -190,7 +191,7 @@
    "gap_per_day": 133.0,
    "ot_cost_per_piece": 4.738375,
    "pay_cost_per_piece": 30.788366,
-   "long_week_share": 0.020619,
+   "long_week_share": 0.027505,
    "status": "Stable",
    "leavers": 5,
    "unmatched_pay_bdt": 0.0,
@@ -568,7 +569,7 @@
    "gap_per_day": 167.576923,
    "ot_cost_per_piece": 4.762678,
    "pay_cost_per_piece": 34.575961,
-   "long_week_share": 0.00137,
+   "long_week_share": 0.001706,
    "status": "Watch",
    "leavers": 3,
    "unmatched_pay_bdt": 0.0,
@@ -589,7 +590,7 @@
    "gap_per_day": 59.769231,
    "ot_cost_per_piece": 5.041051,
    "pay_cost_per_piece": 32.718771,
-   "long_week_share": 0.016012,
+   "long_week_share": 0.019928,
    "status": "Stable",
    "leavers": 4,
    "unmatched_pay_bdt": 0.0,
@@ -610,7 +611,7 @@
    "gap_per_day": 1075.730769,
    "ot_cost_per_piece": 12.307733,
    "pay_cost_per_piece": 39.450744,
-   "long_week_share": 0.371553,
+   "long_week_share": 0.461261,
    "status": "Act now",
    "leavers": 7,
    "unmatched_pay_bdt": 214752.0,
@@ -1951,7 +1952,7 @@
    "gap_per_day": 68.833333,
    "ot_cost_per_piece": 4.486416,
    "pay_cost_per_piece": 33.271208,
-   "long_week_share": 0.001744
+   "long_week_share": 0.002326
   },
   {
    "month": "2026-07",
@@ -2031,7 +2032,7 @@
    "gap_per_day": 80.076923,
    "ot_cost_per_piece": 4.670924,
    "pay_cost_per_piece": 33.125183,
-   "long_week_share": 0.005679
+   "long_week_share": 0.007075
   }
  ],
  "background": [

@@ -92,7 +92,10 @@ def test_headline_claims_are_true():
     padma = m.loc["U1"].output_vs_plan
     assert all(padma[a] > padma[b] for a, b in zip(c.MONTHS, c.MONTHS[1:])), "'Padma has slipped every month'"
     assert K["safety_by_unit"]["U3"] > K["others_safety_total"], "'more than the other three together'"
-    assert K["others_long_week_share_nov_max"] < .02
+    assert K["others_long_week_unit_nov"] == "Meghna" and round(K["others_long_week_share_nov_max"], 2) == .02
+    readme = (c.ROOT / "README.md").read_text(encoding="utf-8")
+    assert f"In November, {K['jamuna_long_week_share_nov']:.0%} of working weeks" in readme
+    assert m.loc["U3"].long_week_share["2026-08":].between(.45, .52).all(), "'near half from August onwards'"
     # Targets on the action slide must agree with the data
     nov, jun = m.loc[("U3", "2026-11")], m.loc[("U3", "2026-06")]
     for row, name in ((nov, "nov"), (jun, "jun")):

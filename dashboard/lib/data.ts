@@ -45,6 +45,6 @@ export const measures: Record<AnyMeasure, { label: string; meaning: string; form
   pay_cost_per_piece: { label: "Payroll cost per piece (BDT)", meaning: "Total net pay ÷ pieces produced", format: (v) => num(v, 1) },
   turnover_rate: { label: "Turnover rate", meaning: "People who left in the month ÷ average headcount that month", format: (v) => pct(v, 1) },
   gap_per_day: { label: "Production gap (pieces per day)", meaning: "Planned pieces − produced pieces, per working day. Below zero means ahead of plan", format: (v) => num(v) },
-  long_week_share: { label: "Working weeks over 60 hours", meaning: "Person-weeks above 60 hours, overtime included ÷ all person-weeks worked", format: (v) => pct(v, 1) },
+  long_week_share: { label: "Working weeks over 60 hours", meaning: "Person-weeks above 60 hours, overtime included ÷ all person-weeks worked. Part-weeks at the start and end of the data are left out", format: (v) => pct(v, 1) },
   safety_incidents: { label: "Safety incidents", meaning: "Number of incidents logged", format: (v) => num(v) },
 };

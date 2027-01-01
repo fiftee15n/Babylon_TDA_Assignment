@@ -123,6 +123,10 @@ def unit_monthly(data, daily, checks):
     w = hours.assign(week=week_start(hours.date), hours=c.NORMAL_HOURS + hours.ot_hours)
     w = w.groupby(["unit", "emp_id", "week"]).agg(hours=("hours", "sum"), last=("date", "max")).reset_index()
     w["month"] = w["last"].dt.strftime("%Y-%m")   # a week belongs to the month it ends in
+    # Leave out the weeks cut short by the start and end of the data (1-4 June, 28-30 November):
+    # nobody can pass 60 hours in three or four days, so they would pull the share down
+    whole = (w.week >= c.PERIOD_START) & (w.week + pd.Timedelta(days=5) <= c.PERIOD_END)
+    w = w[whole].copy()
     w["long"] = w.hours > c.LONG_WEEK_HOURS
     weeks = w.groupby(["month", "unit"]).agg(person_weeks=("long", "size"), long_weeks=("long", "sum")).reset_index()
     m = m.merge(weeks, on=["month", "unit"], validate="one_to_one")
@@ -179,7 +183,8 @@ def headline_numbers(monthly, daily, data, checks, leaver_table):
     k["safety_by_unit"] = {u: int(v) for u, v in monthly.groupby("unit").safety_incidents.sum().items()}
     k["others_safety_total"] = sum(v for u, v in k["safety_by_unit"].items() if u != "U3")
     k["jamuna_long_week_share_aug"] = float(august.long_week_share)
-    k["others_long_week_share_nov_max"] = float(monthly.query("unit != 'U3' and month == '2026-11'").long_week_share.max())
+    next_highest = monthly.query("unit != 'U3' and month == '2026-11'").sort_values("long_week_share").iloc[-1]
+    k["others_long_week_share_nov_max"], k["others_long_week_unit_nov"] = float(next_highest.long_week_share), next_highest.unit_name
     remarks = daily[daily.unit == "U3"].audit_remarks
     k["jamuna_fatigue_remarks"] = int(remarks.str.contains("Fatigue").sum())
     k["jamuna_needle_remarks"] = int(remarks.str.contains("Needle injury").sum())

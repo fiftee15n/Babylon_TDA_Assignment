@@ -41,7 +41,7 @@ All the data work is in Python. No notebooks, SQL, Power Query or Power BI files
 | Pieces made per person per day             |        29 |        30 | Almost the same   |
 | People at work each day                    |       158 |       121 | 37 fewer people   |
 | Safety incidents in the month              |         0 |        10 | 10 more           |
-| Working weeks longer than 60 hours         |        2% |       37% | Peaked at 51% in August |
+| Working weeks longer than 60 hours         |        3% |       46% | Peaked at 51% in August |
 | Pieces short of plan each day              |       133 |     1,076 | 8 times higher    |
 | Overtime cost for each piece made          |   BDT 4.7 |  BDT 12.3 | More than doubled |
 | Payroll cost for each piece made           |  BDT 30.8 |  BDT 39.5 | 28% higher        |
@@ -50,7 +50,7 @@ All the data work is in Python. No notebooks, SQL, Power Query or Power BI files
 
 1. **Safety is getting worse.** Jamuna had 27 safety incidents in six months. The other three units had 22 together. Its log also notes three fatigue complaints and two needle injuries marked "long shift".
 
-   In November, 37% of working weeks there were longer than 60 hours, the normal weekly limit. This **needs a compliance check**. It does not show that a law was broken.
+   In November, 46% of working weeks there were longer than 60 hours, the normal weekly limit. This **needs a compliance check**. It does not show that a law was broken.
 2. **Longer hours are not helping.** Overtime more than doubled, but each person makes about the same number of pieces. Output fell because fewer people are at work.
 3. **People are leaving.** Jamuna lost 49 people, about 32% of its staff. The other units lost 9% to 13%. Jamuna's Sewing team shrank from 101 to 66.
 4. **Some pay cannot be explained.** About BDT 1.26 million paid at Jamuna does not match staff or attendance records:
@@ -139,6 +139,7 @@ The [full list of fixes](cleaned_data/data_quality_log.csv) gives the reason for
 - Someone with no joining date joined just before their first day in attendance.
 - Turnover rate is the number of people who left ÷ the average of the starting and ending headcount.
 - A working week runs from Saturday to Thursday. Its length is 8 hours for each day present, plus overtime.
+- Weeks over 60 hours are counted in full weeks only. The part-weeks of 1 to 4 June and 28 to 30 November are left out of this one measure, because nobody can work 60 hours in three or four days.
 - The normal weekly limit is 60 hours, overtime included. This comes from a [public guide](https://mihcm.com/blog/working-hours-overtime-and-attendance-compliance-in-bangladesh), not from the company's files.
 - The hiring estimate assumes each person keeps making as many pieces as in November.
 - Costs per piece use all pay recorded, including Jamuna's unexplained pay, unless stated.

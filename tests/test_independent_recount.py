@@ -164,6 +164,8 @@ def test_safety_and_long_weeks(k, punches):
     weeks = defaultdict(list)
     for (e, d), (u, state, ot) in punches.items():
         if u == 3 and state == "P":
+            if d < dt.date(2026, 6, 6) or d > dt.date(2026, 11, 26):
+                continue      # part-weeks at the start and end of the data
             weeks[e, (d - dt.date(2026, 5, 30)).days // 7].append((d, 8 + ot))      # 30 May 2026 is a Saturday
     for m, tag in ((6, "jun"), (8, "aug"), (11, "nov")):
         hours = [sum(h for _, h in w) for w in weeks.values() if max(d for d, _ in w).month == m]

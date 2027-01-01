@@ -243,7 +243,7 @@ function InsideJamuna() {
       <p className="soft" style={{ marginTop: 12, maxWidth: "none" }}>Both cost charts include Jamuna&apos;s unverified pay. Without it, November would be BDT {num(k.jamuna_ot_cost_per_piece_nov_matched, 1)} of overtime and BDT {num(k.jamuna_pay_cost_per_piece_nov_matched, 1)} of payroll per piece, still well above June.</p>
       <section>
         <h2>Working weeks got longer, and safety got worse</h2>
-        <p>Jamuna had <b>{k.safety_by_unit.U3} safety incidents</b> in six months, more than the other three units together ({k.others_safety_total}). Weeks over 60 hours rose from {pct(k.jamuna_long_week_share_jun)} in June to {pct(k.jamuna_long_week_share_aug)} in August, and were {pct(k.jamuna_long_week_share_nov)} in November. No other unit was above {pct(Math.ceil(k.others_long_week_share_nov_max * 100) / 100)} in November.</p>
+        <p>Jamuna had <b>{k.safety_by_unit.U3} safety incidents</b> in six months, more than the other three units together ({k.others_safety_total}). Weeks over 60 hours rose from {pct(k.jamuna_long_week_share_jun)} in June to {pct(k.jamuna_long_week_share_aug)} in August, and were {pct(k.jamuna_long_week_share_nov)} in November. The next highest in November was {k.others_long_week_unit_nov}, at {pct(k.others_long_week_share_nov_max)}.</p>
         <div className="grid2">
           <div><h3>Working weeks over 60 hours</h3>
             <Lines title="Working weeks over 60 hours: Jamuna against other units" height={210} fromZero series={pair} format={(v) => pct(v, 1)} axisFormat={(v) => pct(v)}
