@@ -5,7 +5,7 @@ A review of four manufacturing units, June to November 2026: how they are doing,
 - **Live dashboard:** https://babylontdatamal.vercel.app
 - **Slides:** [PowerPoint](slides/Unit_Performance_Review.pptx) or [PDF](slides/Unit_Performance_Review.pdf)
 
-Prepared by **Jahangir Alam Tamal**, Trainee Data Analyst
+Prepared by **Jahangir Alam Tamal**, candidate for the Trainee Data Analyst position
 
 ## Where to find everything
 

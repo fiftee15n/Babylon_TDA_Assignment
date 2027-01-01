@@ -164,7 +164,7 @@ t = s.shapes.title
 t.left, t.top, t.width, t.height = Inches(.9), Inches(2.3), Inches(11.5), Inches(1.2)
 t.text_frame.paragraphs[0].font.size, t.text_frame.paragraphs[0].font.color.rgb = Pt(48), WHITE
 text(s, .9, 3.6, 11, 1.2, ["People and operations review, June to November 2026", "Padma, Meghna, Jamuna and Karnaphuli"], 22, rgb("D5E2EC"))
-text(s, .9, 5.9, 11, .9, [[("Jahangir Alam Tamal", True)], "Trainee Data Analyst, Corporate HR & Operations"], 18, rgb("D5E2EC"))
+text(s, .9, 5.9, 11, .9, [[("Jahangir Alam Tamal", True)], "Candidate for the Trainee Data Analyst position"], 18, rgb("D5E2EC"))
 
 # 2 ---------------------------------------------------------------- answer
 s = slide_with("Jamuna needs action now; Padma needs watching")
