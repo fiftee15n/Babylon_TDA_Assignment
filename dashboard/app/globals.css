@@ -88,6 +88,8 @@ a { color: #17598a; }
 }
 @media (prefers-reduced-motion: reduce) { .unit, .unit:hover, .unit:active { transform: none; transition: none; } }
 
+footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #dfe4e8; color: #56616a; font-size: .9rem; }
+
 /* Choosing a unit: its line comes to the front and the others fade */
 .front { opacity: 0; pointer-events: none; }
 [data-focus] .u { opacity: .15; } [data-focus] .ubar.u { opacity: .25; } [data-focus] .legend .u { opacity: .4; }

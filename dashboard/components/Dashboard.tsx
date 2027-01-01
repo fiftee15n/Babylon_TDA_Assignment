@@ -445,6 +445,7 @@ export default function Dashboard() {
         {TABS.map((t) => <button key={t} id={`tab-${t}`} type="button" role="tab" aria-selected={t === tab} aria-controls="panel" tabIndex={t === tab ? 0 : -1} onClick={() => setTab(t)}>{t}</button>)}
       </div>
       <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`}><Panel /></div>
+      <footer>Prepared by <b>Jahangir Alam Tamal</b>, candidate for the Trainee Data Analyst position. Data period: 1 June to 30 November 2026.</footer>
     </main>
   );
 }

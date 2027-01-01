@@ -93,6 +93,13 @@ test("safety section shows the log remarks and both totals", async ({ page }) =>
   expect(new Set(ticks.slice(1).map((t, i) => t - ticks[i])).size).toBe(1);      // even steps, so no label was rounded
 });
 
+test("the footer gives the name and data period on every page", async ({ page }) => {
+  for (const tab of await page.getByRole("tab").all()) {
+    await tab.click();
+    await expect(page.locator("footer")).toHaveText(/Jahangir Alam Tamal.*1 June to 30 November 2026/);
+  }
+});
+
 test("every first action has an owner and a date", async ({ page }) => {
   await open(page, "Overview");
   const actions = page.locator(".actions li");
