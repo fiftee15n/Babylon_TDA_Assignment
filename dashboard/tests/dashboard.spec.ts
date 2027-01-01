@@ -151,6 +151,22 @@ test("nothing moves when the device asks for less motion", async ({ page }) => {
   expect(m.names).toEqual([]);
 });
 
+test("the chosen unit is drawn on top and the others fade", async ({ page }) => {
+  const lines = page.getByRole("figure", { name: "Output vs plan by unit and month" }).locator(".recharts-line-curve");
+  await expect(lines).toHaveCount(4);
+  const colours = await lines.evaluateAll((all) => all.map((l) => l.getAttribute("stroke")));      // same order as data.units
+  for (const [i, unit] of data.units.entries()) {
+    await page.getByTestId(`card-${unit}`).click();
+    await expect(lines).toHaveCount(5);
+    await expect(lines.last()).toHaveAttribute("stroke", colours[i]!);
+    await expect(lines.last()).toHaveAttribute("stroke-width", "4");
+    const faint = await lines.evaluateAll((all) => all.filter((l) => Number(l.getAttribute("stroke-opacity") ?? 1) < 0.2).length);
+    expect(faint).toBe(3);
+  }
+  await page.getByTestId(`card-${data.units.at(-1)}`).click();
+  await expect(lines).toHaveCount(4);
+});
+
 test("background numbers change with the period and are all explained", async ({ page }) => {
   await open(page, "Background numbers");
   const made = page.getByRole("region", { name: "Background numbers" }).getByRole("row", { name: "Actual production" }).getByRole("cell").nth(3);

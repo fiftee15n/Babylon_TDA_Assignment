@@ -84,6 +84,7 @@ a { color: #17598a; }
   .track i { transform-origin: left; animation: grow-right .7s ease-out; transition: left .6s ease, width .6s ease; }
   .dial { animation: dial .9s ease-out; transition: stroke-dasharray .6s ease; }
   .ring .recharts-surface { mask-image: conic-gradient(#000 var(--sweep), transparent 0); animation: sweep .9s ease-out; }
+  .on-top * { animation: none !important; }
   [data-hold] * { animation-play-state: paused !important; }
   [data-wait], [data-wait] * { animation: none !important; }
 }

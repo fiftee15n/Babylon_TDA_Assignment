@@ -22,13 +22,13 @@ export function niceTicks(min: number, max: number, label: (v: number) => string
   const first = Math.floor(min / step + 1e-9), last = Math.ceil(max / step - 1e-9);
   return Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toPrecision(10)));
 }
-const faded = (key: string, focus: string | null) => (focus && focus !== key ? 0.18 : 1);
+const faded = (key: string, focus: string | null) => (focus && focus !== key ? 0.15 : 1);
 const axis = (ticks: number[]) => ({ ticks, domain: [ticks[0], ticks[ticks.length - 1]] as [number, number] });
 
-export function Legend({ series }: { series: Series[] }) {
+export function Legend({ series, focus = null }: { series: Series[]; focus?: string | null }) {
   return (
     <ul className="legend">
-      {series.map((s) => <li key={s.key}><i style={{ background: s.colour }} />{s.label}</li>)}
+      {series.map((s) => <li key={s.key} style={{ opacity: focus && focus !== s.key ? 0.4 : 1, fontWeight: focus === s.key ? 650 : undefined }}><i style={{ background: s.colour }} />{s.label}</li>)}
     </ul>
   );
 }
@@ -38,20 +38,23 @@ export function Lines({ points, series, format, height = 300, fromZero = false, 
 }) {
   const values = points.flatMap((p) => series.map((s) => Number(p[s.key])));
   const ticks = niceTicks(fromZero ? 0 : Math.min(...values), Math.max(...values, plan ? 1 : -Infinity), axisFormat);
+  const top = series.find((s) => s.key === focus);      // the chosen unit is drawn again last, so no other line covers it
   return (
     <figure aria-label={title}>
-      <Legend series={series} />
+      <Legend series={series} focus={focus} />
       <ResponsiveContainer width="100%" height={height}>
         <LineChart data={points} margin={{ top: 12, right: 16, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke="#e9edf0" />
           <XAxis dataKey="x" tick={tick} tickLine={false} axisLine={{ stroke: "#cfd6dc" }} minTickGap={18} padding={{ left: 10, right: 10 }} />
           <YAxis tick={tick} tickLine={false} axisLine={false} tickFormatter={axisFormat} width={48} {...axis(ticks)} />
-          <Tooltip contentStyle={box} formatter={(v, name) => [format(Number(v)), name]} />
+          <Tooltip contentStyle={box} formatter={(v, name) => [format(Number(v)), name]} itemSorter={(item) => (item.dataKey === focus ? -Infinity : -Number(item.value))} />
           {plan && <ReferenceLine y={1} stroke="#7d8890" label={{ value: "Plan", position: "insideBottomLeft", fontSize: 12, fill: "#56616a" }} />}
           {series.map((s) => (
-            <Line key={s.key} dataKey={s.key} name={s.label} stroke={s.colour} strokeWidth={s.strong ? 3 : 2} pathLength={1} strokeOpacity={faded(s.key, focus)}
-              dot={points.length > 10 ? false : { r: 3.5, fill: s.colour, strokeWidth: 0, fillOpacity: faded(s.key, focus) }} activeDot={{ r: 5 }} isAnimationActive={false} />
+            <Line key={s.key} dataKey={s.key} name={s.label} stroke={s.colour} strokeWidth={s.strong && !focus ? 3 : 2} pathLength={1} strokeOpacity={faded(s.key, focus)}
+              dot={points.length > 10 ? false : { r: 3.5, fill: s.colour, strokeWidth: 0, fillOpacity: faded(s.key, focus) }} activeDot={{ r: 5, fillOpacity: faded(s.key, focus) }} isAnimationActive={false} />
           ))}
+          {top && <Line className="on-top" dataKey={top.key} name={top.label} stroke={top.colour} strokeWidth={4} tooltipType="none"
+            dot={points.length > 10 ? false : { r: 4.5, fill: top.colour, stroke: "#fff", strokeWidth: 1.5 }} activeDot={{ r: 6 }} isAnimationActive={false} />}
         </LineChart>
       </ResponsiveContainer>
     </figure>
@@ -186,10 +189,10 @@ export type Dot = { x: number; y: number; label: string };
 export function Dots({ groups, xName, yName, xFormat, yFormat, title, focus }: {
   groups: (Series & { dots: Dot[] })[]; xName: string; yName: string; xFormat: (v: number) => string; yFormat: (v: number) => string; title: string; focus: string | null;
 }) {
-  const all = groups.flatMap((g) => g.dots);
+  const all = groups.flatMap((g) => g.dots), top = groups.find((g) => g.key === focus);
   return (
     <figure aria-label={title}>
-      <Legend series={groups} />
+      <Legend series={groups} focus={focus} />
       <ResponsiveContainer width="100%" height={250}>
         <ScatterChart margin={{ top: 12, right: 16, bottom: 18, left: 0 }}>
           <CartesianGrid stroke="#e9edf0" />
@@ -201,6 +204,7 @@ export function Dots({ groups, xName, yName, xFormat, yFormat, title, focus }: {
             return active && d ? <div className="tip"><b>{d.label}</b><br />{xName}: {xFormat(d.x)}<br />{yName}: {yFormat(d.y)}</div> : null;
           }} />
           {groups.map((g) => <Scatter key={g.key} name={g.label} data={g.dots} fill={g.colour} fillOpacity={faded(g.key, focus)} stroke="#fff" strokeWidth={1.5} isAnimationActive={false} />)}
+          {top && <Scatter className="on-top" name={top.label} data={top.dots} fill={top.colour} stroke="#fff" strokeWidth={1.5} isAnimationActive={false} />}
         </ScatterChart>
       </ResponsiveContainer>
     </figure>
