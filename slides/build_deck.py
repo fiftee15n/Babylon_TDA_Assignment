@@ -156,14 +156,14 @@ LINE, COL, BAR, STACK = XL_CHART_TYPE.LINE_MARKERS, XL_CHART_TYPE.COLUMN_CLUSTER
 
 # 1 ---------------------------------------------------------------- title
 s = slide_with("How are our units really doing?", """
-(About 30 seconds) Good morning. I was asked three questions: how are our four units really doing, what should worry us, and where should we act first. I joined four sources, HR, attendance, payroll and the production log, for June to November 2026. I will give the answer first, then the evidence, then the decisions I need from you.""")
+(About 30 seconds) Good morning. I am Jahangir Alam Tamal. I was asked three questions: how are our four units really doing, what should worry us, and where should we act first. I joined four sources, HR, attendance, payroll and the production log, for June to November 2026. I will give the answer first, then the evidence, then the decisions I need from you.""")
 s.background.fill.solid()
 s.background.fill.fore_color.rgb = NAVY
 t = s.shapes.title
 t.left, t.top, t.width, t.height = Inches(.9), Inches(2.3), Inches(11.5), Inches(1.2)
 t.text_frame.paragraphs[0].font.size, t.text_frame.paragraphs[0].font.color.rgb = Pt(48), WHITE
 text(s, .9, 3.6, 11, 1.2, ["People and operations review, June to November 2026", "Padma, Meghna, Jamuna and Karnaphuli"], 22, rgb("D5E2EC"))
-text(s, .9, 6.4, 11, .4, ["Prepared for senior management by the Trainee Data Analyst, Corporate HR & Operations"], 14, rgb("D5E2EC"))
+text(s, .9, 5.9, 11, .9, [[("Jahangir Alam Tamal", True)], "Trainee Data Analyst, Corporate HR & Operations"], 18, rgb("D5E2EC"))
 
 # 2 ---------------------------------------------------------------- answer
 s = slide_with("Jamuna needs action now; other units are broadly stable", f"""
@@ -276,6 +276,6 @@ table(s, .6, 2.25, [4.9, 2.6, 2.0, 2.6], [
 text(s, .6, 6.6, 12.1, .4, ["Owners, dates and targets are the analyst's suggestions, for management to confirm."], 14, SOFT)
 
 out = Path(__file__).parent / "Unit_Performance_Review.pptx"
-prs.core_properties.title, prs.core_properties.author = "Unit performance review, June to November 2026", "Trainee Data Analyst"
+prs.core_properties.title, prs.core_properties.author = "Unit performance review, June to November 2026", "Jahangir Alam Tamal"
 prs.save(out)
 print("Saved", out.name, "with", len(prs.slides), "slides")

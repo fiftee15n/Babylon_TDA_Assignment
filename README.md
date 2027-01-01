@@ -2,8 +2,32 @@
 
 A review of four manufacturing units, June to November 2026: how they are doing, what should worry management, and where to act first.
 
-- **Live dashboard:** _add the Vercel link here after publishing_
+- **Live dashboard:** https://babylontdatamal.vercel.app
 - **Slides:** [PowerPoint](slides/Unit_Performance_Review.pptx) or [PDF](slides/Unit_Performance_Review.pdf)
+
+Prepared by **Jahangir Alam Tamal**, Trainee Data Analyst
+
+## Where to find everything
+
+| Required | What is included | Where to find it |
+|---|---|---|
+| **README** | Live dashboard link | [Open the dashboard](https://babylontdatamal.vercel.app) |
+| | How to run the work | [How to run it](#how-to-run-it-for-technical-readers) |
+| | Data-quality findings | [Problems found in the data](#problems-found-in-the-data) and the [full list of fixes](cleaned_data/data_quality_log.csv) |
+| | Assumptions | [Assumptions](#assumptions) |
+| | Limitations | [What this review cannot tell you](#what-this-review-cannot-tell-you) |
+| | How AI was used | [Use of AI](#use-of-ai) |
+| **Code** | Runs everything in order | [run_pipeline.py](run_pipeline.py) |
+| | Cleaning rules | [src/clean.py](src/clean.py) |
+| | Comparing staff, attendance and pay records | [src/reconcile.py](src/reconcile.py) |
+| | Formula for every measure | [src/metrics.py](src/metrics.py) |
+| | Automatic checks | [tests](tests) and [dashboard/tests](dashboard/tests) |
+| **Dashboard source** | Website code (Next.js and TypeScript) | [dashboard](dashboard) |
+| **Cleaned data** | The exact file the dashboard reads | [dashboard.json](dashboard/data/dashboard.json) |
+| | The same results as tables | [Monthly](cleaned_data/unit_monthly.csv), [daily](cleaned_data/unit_daily.csv) and [all files](cleaned_data) |
+| **Presentation** | 8 slides with speaker notes | [PowerPoint](slides/Unit_Performance_Review.pptx) or [PDF](slides/Unit_Performance_Review.pdf) |
+
+All the data work is in Python. No notebooks, SQL, Power Query or Power BI files were used, so there are none to include.
 
 ## The short answer
 
@@ -119,15 +143,7 @@ The [full list of fixes](cleaned_data/data_quality_log.csv) gives the reason for
 
 The main numbers were counted a second time using separate code, and both counts match. Automatic tests also check the cleaning rules, the dashboard and the slides.
 
-## What is in each folder
-
-| Folder | What it holds |
-|---|---|
-| `cleaned_data` | The corrected data used by the dashboard |
-| `dashboard` | The dashboard website |
-| `slides` | The presentation |
-| `src` and `run_pipeline.py` | The code that cleans the data and calculates the results |
-| `tests` | The automatic checks |
+## What is not included
 
 The original files are not included because the company asked us not to share them. Employee IDs are replaced with codes, and no one's salary is shown.
 
