@@ -112,7 +112,7 @@ async function motion(page: Page, act: () => Promise<unknown>) {
     w.seen = new Set(); w.text = [];
     for (const type of ["animationstart", "transitionrun"]) document.addEventListener(type, (e) => {
       const el = e.target as Element;
-      if (el.matches(".recharts-tooltip-wrapper")) return;      // the box that follows the mouse, not part of these animations
+      if (el.matches(".recharts-tooltip-wrapper, .unit")) return;      // these follow the mouse and are not part of the chart animations
       w.seen.add(e instanceof AnimationEvent ? e.animationName : `to ${(e as TransitionEvent).propertyName}`);
       if (el.textContent?.trim() && !el.matches(".recharts-surface")) w.text.push(el.outerHTML.slice(0, 80));
     });
@@ -134,6 +134,22 @@ test("charts animate on a new page, a new month and on scrolling, but text does 
   const month = await motion(page, () => page.getByRole("group", { name: "Month" }).getByRole("button", { name: "Jun" }).click());
   expect(month.names).toEqual(expect.arrayContaining(["to stroke-dasharray", "to width", "grow-up"]));
   for (const m of [tab, back, scroll, month]) expect(m.text).toEqual([]);
+});
+
+test("unit cards lift under the mouse, settle back and stay steady at the edge", async ({ page }) => {
+  const card = page.getByTestId("card-Meghna");
+  const lift = () => card.evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).f);
+  await card.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  const box = (await card.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height - 1);      // the very bottom edge
+  await expect.poll(lift).toBe(-4);
+  await page.waitForTimeout(300);
+  expect(await lift()).toBe(-4);
+  await page.mouse.move(0, 0);
+  await expect.poll(lift).toBe(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await card.hover();
+  expect(await lift()).toBe(0);
 });
 
 test("animations wait for the page to be ready, then always finish", async ({ page }) => {
