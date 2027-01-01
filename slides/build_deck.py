@@ -21,8 +21,8 @@ M = pd.read_csv(c.PUBLIC_DIR / "unit_monthly.csv")
 L = pd.read_csv(c.PUBLIC_DIR / "leavers.csv")
 SHORT = ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"]
 rgb = RGBColor.from_string
-NAVY, RED, BLUE, DARK, GREY, INK, SOFT, TINT, WHITE = map(rgb, ("17415F", "D0393A", "257DE0", "5F6B75", "A3ADB5", "1C2329", "56616A", "F1F4F6", "FFFFFF"))
-COLOUR = dict(Padma=DARK, Meghna=BLUE, Jamuna=RED, Karnaphuli=GREY)
+NAVY, RED, BLUE, AMBER, DARK, GREY, INK, SOFT, TINT, WHITE = map(rgb, ("17415F", "D0393A", "257DE0", "C98500", "5F6B75", "A3ADB5", "1C2329", "56616A", "F1F4F6", "FFFFFF"))
+COLOUR = dict(Padma=AMBER, Meghna=BLUE, Jamuna=RED, Karnaphuli=GREY)
 FONT = "Calibri"
 
 prs = Presentation()

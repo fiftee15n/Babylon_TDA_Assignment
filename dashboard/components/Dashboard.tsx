@@ -130,7 +130,7 @@ function Overview() {
             rows={pieces.map((r) => ({ name: r.unit_name, planned: r.planned_pcs, produced: r.produced_pcs, colour: colour[r.unit_name] }))} /></div>
         <div className="card"><h2>Jamuna&apos;s output fell, but its payroll did not</h2>
           <Lines title="Jamuna payroll and output, June = 100" height={250} format={(v) => num(v)}
-            series={[{ key: "output", label: "Output", colour: colour.Jamuna, strong: true }, { key: "payroll", label: "Payroll", colour: colour.Padma }]}
+            series={[{ key: "output", label: "Output", colour: colour.Jamuna, strong: true }, { key: "payroll", label: "Payroll", colour: "#5f6b75" }]}
             points={data.jamunaIndex.map((r) => ({ x: monthName(r.month, "short"), payroll: r.payroll, output: r.output }))} />
           <p className="soft" style={{ margin: "6px 0 0" }}>June = 100. Payroll includes the questioned pay.</p></div>
         <div className="card"><h2>Overtime and rework rose together at Jamuna</h2>
