@@ -1,0 +1,29 @@
+file,issue,rows_affected,action,reason
+attendance,Employee ID in a non-standard format,4612,Converted to one format (EMP- and five digits),Needed to match people across files
+attendance,Unit written another way,16324,Converted to U1-U4,Needed to match units across files
+attendance,Same employee and day recorded twice,1107,Kept one row,A person has one attendance record a day
+attendance,Unit blank,400,Filled from the employee master,"Wherever both exist, the two files agree"
+attendance,"OT impossible (24, 48, 99 or -3 hours)",45,Recalculated from out-time,"Valid rows equal time after 17:00, rounded down to the half hour"
+attendance,OT blank,758,Recalculated from out-time,Same rule as above
+attendance,Attendance for IDs not in the employee master,113,Flagged and left out of KPIs,6 IDs; identical times every day and more than one unit
+employees,Employee ID in a non-standard format,45,Converted to one format (EMP- and five digits),Needed to match people across files
+employees,Unit written another way,184,Converted to U1-U4,Needed to match units across files
+employees,Same employee listed twice,9,Kept one row,All fields match
+employees,Basic salary ten times too big,3,Replaced with the payroll salary,Payroll shows the same figure without the extra zero
+employees,Marked Active but has an exit date,7,Treated as exited,None has attendance after the exit date
+employees,Department blank,24,Shown as 'Not recorded',No other file holds it
+employees,Gender blank,18,Shown as 'Not recorded',No other file holds it
+employees,Join date blank,7,Left blank; counted in headcount from first attendance,The true date is unknown
+employees,"Left, but no exit reason",11,Shown as 'Not recorded',Guessing would distort the reasons for leaving
+operations,Unit written another way,178,Converted to U1-U4,Needed to match units across files
+operations,Same unit and day logged twice,8,Kept one row,All fields match
+operations,Daily plan blank,6,Filled with the unit's usual plan,Each unit's plan is the same every day
+operations,Output ten times too big,6,Divided by 10,The corrected figure fits the unit's normal range
+operations,Rework blank,18,Left blank; day excluded from the rework rate,There is no reliable way to estimate it
+payroll,Employee ID in a non-standard format,193,Converted to one format (EMP- and five digits),Needed to match people across files
+payroll,Unit written another way,790,Converted to U1-U4,Needed to match units across files
+payroll,"Gross pay stored as text ('BDT 17,750')",100,Converted to numbers,Text cannot be added up
+payroll,Same employee and month entered twice,30,Kept one row,All fields match; keeping both would double count pay
+payroll,OT amount ten times too big,5,Replaced with hours x 2 x basic / 208,The stated net pay already agrees with the smaller figure
+payroll,Net pay blank,40,Calculated from the brief's formula,All inputs are present
+payroll,Net pay ten times too big,4,Replaced with the formula result,Exactly ten times the calculated pay

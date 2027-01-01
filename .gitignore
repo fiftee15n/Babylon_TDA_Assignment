@@ -1,0 +1,21 @@
+# The brief asks us not to share itself or the raw files
+/data/
+Assignment.md
+Assignment.pdf
+# Employee-level output (real IDs and salaries) stays on this machine
+/private_output/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+~$*
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+.env*
+test-results/
+playwright-report/
+# Written by the Next.js dev server
+dashboard/AGENTS.md

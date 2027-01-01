@@ -1,0 +1,68 @@
+month,unit,department,exit_reason,leavers
+2026-06,U1,Sewing,Relocation,2
+2026-06,U2,Maintenance,Not recorded,1
+2026-06,U2,Sewing,Not recorded,1
+2026-06,U3,Sewing,Better offer,1
+2026-06,U3,Sewing,Family reasons,1
+2026-06,U3,Sewing,Not recorded,1
+2026-06,U3,Sewing,Relocation,1
+2026-06,U3,Sewing,Workload / long hours,1
+2026-06,U4,Finishing,Better offer,1
+2026-06,U4,Sewing,Better offer,2
+2026-07,U1,Cutting,Better offer,1
+2026-07,U1,Not recorded,Relocation,1
+2026-07,U2,Not recorded,Family reasons,1
+2026-07,U2,Sewing,Better offer,1
+2026-07,U2,Sewing,Family reasons,1
+2026-07,U2,Sewing,Relocation,1
+2026-07,U3,Cutting,Family reasons,1
+2026-07,U3,Sewing,Better offer,1
+2026-07,U3,Sewing,Family reasons,1
+2026-08,U1,Not recorded,Relocation,1
+2026-08,U1,Sewing,Family reasons,1
+2026-08,U2,Finishing,Relocation,1
+2026-08,U2,Sewing,Better offer,1
+2026-08,U2,Sewing,Family reasons,1
+2026-08,U3,Cutting,Workload / long hours,1
+2026-08,U3,Sewing,Absconded,1
+2026-08,U3,Sewing,Better offer,1
+2026-08,U3,Sewing,Not recorded,1
+2026-08,U3,Sewing,Workload / long hours,6
+2026-09,U2,Finishing,Workload / long hours,1
+2026-09,U2,Sewing,Relocation,1
+2026-09,U2,Sewing,Workload / long hours,2
+2026-09,U3,Cutting,Workload / long hours,1
+2026-09,U3,Sewing,Absconded,1
+2026-09,U3,Sewing,Better offer,2
+2026-09,U3,Sewing,Not recorded,5
+2026-09,U3,Sewing,Workload / long hours,5
+2026-09,U4,Finishing,Family reasons,1
+2026-09,U4,HR & Admin,Relocation,1
+2026-09,U4,Sewing,Better offer,1
+2026-09,U4,Sewing,Workload / long hours,1
+2026-10,U1,Finishing,Relocation,1
+2026-10,U1,Sewing,Better offer,2
+2026-10,U1,Sewing,Family reasons,1
+2026-10,U2,Not recorded,Relocation,1
+2026-10,U3,Quality,Workload / long hours,1
+2026-10,U3,Sewing,Better offer,1
+2026-10,U3,Sewing,Family reasons,1
+2026-10,U3,Sewing,Not recorded,1
+2026-10,U3,Sewing,Workload / long hours,6
+2026-10,U4,Cutting,Absconded,1
+2026-10,U4,Sewing,Absconded,1
+2026-10,U4,Sewing,Family reasons,1
+2026-11,U1,Sewing,Absconded,1
+2026-11,U1,Sewing,Better offer,1
+2026-11,U1,Sewing,Relocation,1
+2026-11,U2,Cutting,Relocation,1
+2026-11,U2,Sewing,Absconded,1
+2026-11,U2,Sewing,Better offer,1
+2026-11,U2,Sewing,Family reasons,1
+2026-11,U3,Cutting,Workload / long hours,1
+2026-11,U3,Sewing,Family reasons,1
+2026-11,U3,Sewing,Not recorded,1
+2026-11,U3,Sewing,Relocation,1
+2026-11,U3,Sewing,Workload / long hours,3
+2026-11,U4,Quality,Better offer,1
+2026-11,U4,Sewing,Workload / long hours,1
