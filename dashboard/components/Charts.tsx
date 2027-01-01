@@ -49,7 +49,7 @@ export function Lines({ points, series, format, height = 300, fromZero = false, 
           <Tooltip contentStyle={box} formatter={(v, name) => [format(Number(v)), name]} />
           {plan && <ReferenceLine y={1} stroke="#7d8890" label={{ value: "Plan", position: "insideBottomLeft", fontSize: 12, fill: "#56616a" }} />}
           {series.map((s) => (
-            <Line key={s.key} dataKey={s.key} name={s.label} stroke={s.colour} strokeWidth={s.strong ? 3 : 2} strokeOpacity={faded(s.key, focus)}
+            <Line key={s.key} dataKey={s.key} name={s.label} stroke={s.colour} strokeWidth={s.strong ? 3 : 2} pathLength={1} strokeOpacity={faded(s.key, focus)}
               dot={points.length > 10 ? false : { r: 3.5, fill: s.colour, strokeWidth: 0, fillOpacity: faded(s.key, focus) }} activeDot={{ r: 5 }} isAnimationActive={false} />
           ))}
         </LineChart>
@@ -69,7 +69,7 @@ export function StackedBars({ points, series, format, title, height = 300 }: { p
           <XAxis dataKey="x" tick={tick} tickLine={false} axisLine={{ stroke: "#cfd6dc" }} />
           <YAxis tick={tick} tickLine={false} axisLine={false} tickFormatter={(v) => `${Math.round(v / 1000)}k`} width={48} {...axis(ticks)} />
           <Tooltip contentStyle={box} cursor={{ fill: "#f4f6f8" }} formatter={(v, name) => [format(Number(v)), name]} />
-          {series.map((s) => <Bar key={s.key} dataKey={s.key} name={s.label} stackId="a" fill={s.colour} stroke="#fff" strokeWidth={2} isAnimationActive={false} />)}
+          {series.map((s, i) => <Bar key={s.key} className={i ? "upper" : undefined} dataKey={s.key} name={s.label} stackId="a" fill={s.colour} stroke="#fff" strokeWidth={2} isAnimationActive={false} />)}
         </BarChart>
       </ResponsiveContainer>
     </figure>
@@ -78,7 +78,7 @@ export function StackedBars({ points, series, format, title, height = 300 }: { p
 
 export function RankedBars({ rows, colour, title }: { rows: { name: string; value: number }[]; colour: string; title: string }) {
   return (
-    <figure aria-label={title}>
+    <figure className="ranked" aria-label={title}>
       <ResponsiveContainer width="100%" height={rows.length * 42 + 10}>
         <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 36, bottom: 0, left: 0 }} barSize={18}>
           <XAxis type="number" hide />
@@ -104,7 +104,7 @@ export function Gauge({ value, colour }: { value: number; colour: string }) {
   return (
     <svg viewBox="0 0 160 88" aria-hidden="true" className="gauge">
       <path d={arc(1.1)} fill="none" stroke="#e9edf0" strokeWidth="15" />
-      <path d={arc(value)} fill="none" stroke={colour} strokeWidth="15" />
+      <path className="dial" d={arc(1.1)} pathLength={1} fill="none" stroke={colour} strokeWidth="15" style={{ strokeDasharray: `${Math.min(Math.max(value, 0), 1.1) / 1.1} 2` }} />
       <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#1c2329" strokeWidth="2" />
     </svg>
   );
@@ -161,6 +161,7 @@ export function PlanBars({ rows, format, title, focus }: {
   rows: { name: string; planned: number; produced: number; colour: string }[]; format: (v: number) => string; title: string; focus: string | null;
 }) {
   const ticks = niceTicks(0, Math.max(...rows.flatMap((r) => [r.planned, r.produced])));
+  const month = rows.map((r) => r.produced).join();      // new bars, and so a new animation, when the month changes
   return (
     <figure aria-label={`${title}: ${rows.map((r) => `${r.name} planned ${format(r.planned)}, produced ${format(r.produced)}`).join("; ")}`}>
       <Legend series={[{ key: "p", label: "Planned", colour: "#d3dae0" }, { key: "m", label: "Produced (unit colour)", colour: "#d0393a" }]} />
@@ -170,8 +171,8 @@ export function PlanBars({ rows, format, title, focus }: {
           <XAxis dataKey="name" tick={tick} tickLine={false} axisLine={{ stroke: "#cfd6dc" }} interval={0} />
           <YAxis tick={tick} tickLine={false} axisLine={false} tickFormatter={(v) => `${Math.round(v / 1000)}k`} width={48} {...axis(ticks)} />
           <Tooltip contentStyle={box} cursor={{ fill: "#f4f6f8" }} formatter={(v, name) => [`${format(Number(v))} pieces`, name]} />
-          <Bar dataKey="planned" name="Planned" fill="#d3dae0" isAnimationActive={false} />
-          <Bar dataKey="produced" name="Produced" isAnimationActive={false}>
+          <Bar key={`planned ${month}`} dataKey="planned" name="Planned" fill="#d3dae0" isAnimationActive={false} />
+          <Bar key={`produced ${month}`} dataKey="produced" name="Produced" isAnimationActive={false}>
             {rows.map((r) => <Cell key={r.name} fill={r.colour} fillOpacity={faded(r.name, focus)} />)}
           </Bar>
         </BarChart>

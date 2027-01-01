@@ -72,3 +72,24 @@ a { color: #17598a; }
 @media (max-width: 560px) { .board.three { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 900px) { .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid2 { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .grid4, .grid3 { grid-template-columns: minmax(0, 1fr); } main { padding-top: 22px; } }
+
+/* Motion: shapes only, never text. Off for anyone who asks their device for less motion. */
+@property --sweep { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .recharts-line-curve { animation: draw 1s ease-out; }
+  .recharts-line-dot, .recharts-scatter-symbol { animation: appear .4s ease-out .8s backwards; }
+  .recharts-bar-rectangle { transform-box: fill-box; transform-origin: bottom; animation: grow-up .7s ease-out; }
+  .upper .recharts-bar-rectangle { animation: grow-up .4s ease-out .6s backwards; }
+  .ranked .recharts-bar-rectangle { transform-origin: left; animation-name: grow-right; }
+  .track i { transform-origin: left; animation: grow-right .7s ease-out; transition: left .6s ease, width .6s ease; }
+  .dial { animation: dial .9s ease-out; transition: stroke-dasharray .6s ease; }
+  .ring .recharts-surface { mask-image: conic-gradient(#000 var(--sweep), transparent 0); animation: sweep .9s ease-out; }
+  [data-hold] * { animation-play-state: paused !important; }
+  [data-wait], [data-wait] * { animation: none !important; }
+}
+@keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes grow-up { from { transform: scaleY(0); } }
+@keyframes grow-right { from { transform: scaleX(0); } }
+@keyframes dial { from { stroke-dasharray: 0 2; } }
+@keyframes sweep { from { --sweep: 0deg; } }

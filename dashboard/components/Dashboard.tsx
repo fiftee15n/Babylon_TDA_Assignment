@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Donut, Dots, Gauge, Lines, PlanBars, RankedBars, StackedBars, UnitBars, type Point, type Series } from "./Charts";
 import { colour, data, dayName, k, measures, monthly, monthName, monthOnly, num, others, pct, weekly, type AnyMeasure, type Measure, type MonthRow } from "@/lib/data";
 
@@ -369,6 +369,31 @@ const PANELS: Record<Tab, () => React.ReactNode> = { Overview, "Compare units": 
 export default function Dashboard() {
   const [tab, setTab] = useState<Tab>("Overview");
   const Panel = PANELS[tab];
+  // Charts further down the page wait, then animate when they are scrolled into view
+  useEffect(() => {
+    const seen = new IntersectionObserver((entries) => entries.filter((e) => e.isIntersecting).forEach((e) => {
+      e.target.removeAttribute("data-wait");
+      seen.unobserve(e.target);
+    }));
+    document.querySelectorAll("figure, .gauge").forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight) return;
+      el.setAttribute("data-wait", "");
+      seen.observe(el);
+    });
+    return () => seen.disconnect();
+  }, [tab]);
+  // Hold every animation until the browser has finished building the page, then start them together
+  useEffect(() => {
+    const main = document.querySelector("main")!;
+    main.setAttribute("data-hold", "");
+    let timer = 0, idle = 0;
+    const start = () => { timer = requestAnimationFrame(() => main.removeAttribute("data-hold")); };
+    const frame = requestAnimationFrame(() => {
+      if ("requestIdleCallback" in window) idle = requestIdleCallback(start, { timeout: 1500 });
+      else start();
+    });
+    return () => { cancelAnimationFrame(frame); cancelAnimationFrame(timer); if (idle) cancelIdleCallback(idle); };
+  }, [tab]);
   const move = (e: React.KeyboardEvent) => {
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!step) return;
@@ -377,7 +402,7 @@ export default function Dashboard() {
     document.getElementById(`tab-${next}`)?.focus();
   };
   return (
-    <main>
+    <main data-hold="">
       <h1>Jamuna needs action now. Padma needs watching.</h1>
       <p>June to November 2026. Jamuna&apos;s output fell from <b>{pct(k.jamuna_output_vs_plan_jun, 1)}</b> to <b>{pct(k.jamuna_output_vs_plan_nov, 1)}</b> of plan, it had <b>{k.safety_by_unit.U3} safety incidents</b>, and <b>{million(k.questioned_pay_bdt)}</b> of its pay does not match HR or attendance records. Padma&apos;s output has slipped every month, from {pct(k.padma_output_jun, 1)} to {pct(k.padma_output_nov, 1)}. Meghna and Karnaphuli are broadly stable.</p>
       <div className="tabs" role="tablist" aria-label="Sections" onKeyDown={move}>

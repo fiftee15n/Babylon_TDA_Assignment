@@ -105,6 +105,52 @@ test("ring charts show each unit's share of the six-month total", async ({ page 
   }
 });
 
+// Names of the animations that start while `act` runs, and whether any of them moves text
+async function motion(page: Page, act: () => Promise<unknown>) {
+  await page.evaluate(() => {
+    const w = window as unknown as { seen: Set<string>; text: string[] };
+    w.seen = new Set(); w.text = [];
+    for (const type of ["animationstart", "transitionrun"]) document.addEventListener(type, (e) => {
+      const el = e.target as Element;
+      if (el.matches(".recharts-tooltip-wrapper")) return;      // the box that follows the mouse, not part of these animations
+      w.seen.add(e instanceof AnimationEvent ? e.animationName : `to ${(e as TransitionEvent).propertyName}`);
+      if (el.textContent?.trim() && !el.matches(".recharts-surface")) w.text.push(el.outerHTML.slice(0, 80));
+    });
+  });
+  await act();
+  await page.waitForTimeout(1300);
+  return page.evaluate(() => { const w = window as unknown as { seen: Set<string>; text: string[] }; return { names: [...w.seen], text: w.text }; });
+}
+
+test("charts animate on a new page, a new month and on scrolling, but text does not", async ({ page }) => {
+  const tab = await motion(page, () => open(page, "Inside Jamuna"));
+  expect(tab.names).toEqual(expect.arrayContaining(["draw", "appear"]));
+  const back = await motion(page, () => open(page, "Overview"));
+  expect(back.names).toEqual(expect.arrayContaining(["dial"]));
+  const scroll = await motion(page, async () => {
+    for (const f of await page.locator("figure").all()) await f.scrollIntoViewIfNeeded();
+  });
+  expect(scroll.names).toEqual(expect.arrayContaining(["sweep", "grow-right", "grow-up"]));
+  const month = await motion(page, () => page.getByRole("group", { name: "Month" }).getByRole("button", { name: "Jun" }).click());
+  expect(month.names).toEqual(expect.arrayContaining(["to stroke-dasharray", "to width", "grow-up"]));
+  for (const m of [tab, back, scroll, month]) expect(m.text).toEqual([]);
+});
+
+test("animations wait for the page to be ready, then always finish", async ({ page }) => {
+  expect(await (await page.request.get("/")).text()).toContain("data-hold");      // held from the very first paint
+  for (const name of ["Overview", ...TABS]) {
+    await open(page, name);
+    await expect(page.locator("main")).not.toHaveAttribute("data-hold", "");
+    await expect.poll(() => page.evaluate(() => document.getAnimations().filter((x) => x.playState !== "finished").length)).toBe(0);
+  }
+});
+
+test("nothing moves when the device asks for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const m = await motion(page, () => open(page, "Pay checks"));
+  expect(m.names).toEqual([]);
+});
+
 test("background numbers change with the period and are all explained", async ({ page }) => {
   await open(page, "Background numbers");
   const made = page.getByRole("region", { name: "Background numbers" }).getByRole("row", { name: "Actual production" }).getByRole("cell").nth(3);
