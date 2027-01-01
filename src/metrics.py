@@ -172,6 +172,8 @@ def headline_numbers(monthly, daily, data, checks, leaver_table):
     k["jamuna_shortfall_per_day_nov"] = float((last.planned_pcs - last.produced_pcs) / last.days)
     k["jamuna_plan_per_day"] = float(last.planned_pcs / last.days)
     k["jamuna_people_needed_per_day"] = float(k["jamuna_plan_per_day"] / last.pcs_per_person_day)
+    # Temporary plan: what November's team actually makes in a day, to the nearest ten
+    k["jamuna_temporary_plan_per_day"] = int(round(last.produced_pcs / last.days, -1))
     # Staffing target: turn "people at work" into "people employed" using the attendance rate
     for name, row in (("nov", last), ("jun", first)):
         k[f"jamuna_hires_needed_{name}_attendance"] = float(k["jamuna_people_needed_per_day"] / (row.present / row.rostered) - last.headcount_end)

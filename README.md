@@ -66,9 +66,10 @@ All the data work is in Python. No notebooks, SQL, Power Query or Power BI files
 1. Check safety and working hours at Jamuna.
 2. Check the unexplained pay before the next pay day.
 3. Hire about 43 people for Jamuna, Sewing first, and replace anyone else who leaves. About 33 would be enough if attendance returns to June's level.
-4. As new people join, bring overtime down to June's level of 1.4 hours a day.
-5. Compare staff, attendance and pay records every month before paying salaries.
-6. Find out why Padma's output is slipping.
+4. Until then, give Jamuna a temporary plan of about 3,670 pieces a day instead of 4,750. That is what the team makes now. Keep reporting against 4,750 so the shortfall stays visible, and raise the plan as people join.
+5. As new people join, bring overtime down to June's level of 1.4 hours a day.
+6. Compare staff, attendance and pay records every month before paying salaries.
+7. Find out why Padma's output is slipping.
 
 ## How the work was done
 

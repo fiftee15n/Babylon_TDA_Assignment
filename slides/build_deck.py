@@ -245,18 +245,19 @@ text(s, 7.9, 5.25, 4.85, 1.6, [[("Unverified, not proven wrong. ", True), ("Late
 
 # 8 ---------------------------------------------------------------- actions
 s = slide_with("Decisions needed today, and what happens next")
-text(s, .6, 1.4, 12.1, .8, [[("Please approve: ", True), ("a safety and working-hours check, an independent pay check, hiring for Jamuna, and a temporary lower plan for Jamuna.", False)]], 18)
-table(s, .6, 2.2, [5.2, 2.5, 1.7, 2.7], [
+text(s, .6, 1.4, 12.1, .8, [[("Please approve: ", True), (f"a safety and working-hours check, an independent pay check, hiring for Jamuna, and a temporary plan of {K['jamuna_temporary_plan_per_day']:,} pieces a day.", False)]], 18)
+table(s, .6, 2.2, [5.45, 2.65, 1.35, 2.65], [
     ["Action", "Suggested owner", "By", "Success looks like"],
-    ["Check safety, incident records and weeks over 60 hours", "Compliance, Jamuna manager", "15 January", "Legal limit confirmed; causes fixed"],
-    [f"Verify the {K['unmatched_ids']} cash-paid IDs in person; pay genuine workers at once", "Internal Audit, HR", "Next pay run", "Every paid ID is in HR"],
+    ["Check safety, incident records and weeks over 60 hours", "Compliance, Jamuna manager", "15 January", "Limit confirmed, causes fixed"],
+    [f"Verify the {K['unmatched_ids']} cash-paid IDs in person; pay genuine workers", "Internal Audit, HR", "Next pay run", "Every paid ID is in HR"],
     [f"Review overtime paid to {K['unsupported_ot_employees']} employees", "Internal Audit, Payroll", "31 January", "Paid hours match records"],
-    [f"Hire about {hires} people net, Sewing first ({hires_best} if attendance recovers)", "HR, Jamuna manager", "31 March", f"About {K['jamuna_people_needed_per_day']:.0f} at work a day"],
+    [f"Hire about {hires} people, Sewing first ({hires_best} if attendance recovers)", "HR, Jamuna manager", "31 March", f"About {K['jamuna_people_needed_per_day']:.0f} at work a day"],
+    [f"Plan {K['jamuna_temporary_plan_per_day']:,} pieces a day, not {K['jamuna_plan_per_day']:,.0f}; review every month", "Senior management", "31 January", f"Back to {K['jamuna_plan_per_day']:,.0f} as people join"],
     [f"As people join, cut overtime to June's {K['jamuna_ot_per_present_day_jun']:.1f} hours a day", "Jamuna manager", "31 March", "Rework below 4%"],
     ["Match HR, attendance and payroll before every pay run", "Payroll", "January pay", "No unexplained gaps"],
-    ["Find out why Padma's output slips each month", "Padma manager", "31 January", "Output back above 96%"]], 14, .54)
-text(s, .6, 6.7, 12.1, .6, ["Owners, dates and targets are the analyst's suggestions. Six months of data shows patterns, not proof of cause. "
-                            "There was no data on orders, machines or product types."], 13, SOFT)
+    ["Find out why Padma's output slips each month", "Padma manager", "31 January", "Output back above 96%"]], 14, .49)
+text(s, .6, 6.78, 12.1, .5, ["Owners, dates and targets are the analyst's suggestions. Six months of data shows patterns, not proof of cause. "
+                            "There was no data on orders, machines or product types."], 12, SOFT)
 
 out = Path(__file__).parent / "Unit_Performance_Review.pptx"
 prs.core_properties.title, prs.core_properties.author = "Unit performance review, June to November 2026", "Jahangir Alam Tamal"

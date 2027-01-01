@@ -87,7 +87,7 @@ const SLICES = [["short", "Pieces short of plan", "pieces"], ["leavers", "People
 
 // Kept apart and memoised, so clicking a unit or a month does not redraw charts that have not changed
 const Trend = memo(function Trend() {
-  return <Lines title="Output vs plan by unit and month" points={monthPoints("output_vs_plan")} series={toSeries(data.units)} format={(v) => pct(v, 1)} axisFormat={(v) => pct(v)} plan highlight height={400} />;
+  return <Lines title="Output vs plan by unit and month" points={monthPoints("output_vs_plan")} series={toSeries(data.units)} format={(v) => pct(v, 1)} axisFormat={(v) => pct(v)} plan highlight height="100%" />;
 });
 const MonthBars = memo(function MonthBars({ month }: { month: string }) {
   return (
@@ -122,8 +122,10 @@ function Overview() {
     [`0 → ${k.jamuna_safety_incidents_nov}`, "Check safety and working hours at Jamuna", `Incidents a month, June to November. ${pct(k.jamuna_long_week_share_nov)} of working weeks were over 60 hours in November`, ["Compliance, Jamuna manager · 15 January"]],
     [`${k.unmatched_ids} + ${k.unsupported_ot_employees}`, "Verify the questioned pay", `${k.unmatched_ids} unknown IDs paid in cash, ${k.unsupported_ot_employees} employees with extra overtime`, ["IDs: Internal Audit, HR · Next pay run", "Overtime: Internal Audit, Payroll · 31 January"]],
     [`${k.jamuna_sewing_start} → ${k.jamuna_sewing_end}`, "Rebuild Jamuna's Sewing team", "People in Sewing, June to November", ["HR, Jamuna manager · 31 March"]],
+    [`${num(k.jamuna_temporary_plan_per_day)} a day`, "Set a temporary plan for Jamuna", `What the team makes now. Raise it as people join, and keep reporting against ${num(k.jamuna_plan_per_day)}`, ["Senior management · 31 January"]],
     [`${num(k.jamuna_ot_per_present_day_jun, 1)} → ${num(k.jamuna_ot_per_present_day_nov, 1)} h`, "Bring overtime down in steps", "Overtime per person per day, with no extra output", ["Jamuna manager · 31 March"]],
     ["Monthly", "Match HR, attendance and payroll", "Before salaries are released", ["Payroll · January pay"]],
+    [pct(k.padma_output_nov, 1), "Find out why Padma's output slips", `Share of plan, down every month from ${pct(k.padma_output_jun, 1)} in June`, ["Padma manager · 31 January"]],
   ];
   return (
     <div data-focus={focus ?? undefined}>
@@ -137,7 +139,7 @@ function Overview() {
       <div className="board two">
         <div className="card">
           <h2>Jamuna has fallen further behind plan every month since July</h2>
-          <Trend />
+          <div className="fill"><Trend /></div>
         </div>
         <div className="card">
           <h2>Where to act first</h2>
@@ -415,6 +417,18 @@ export default function Dashboard() {
       else start();
     });
     return () => { cancelAnimationFrame(frame); cancelAnimationFrame(timer); if (idle) cancelIdleCallback(idle); };
+  }, [tab]);
+  // Resizing the window rebuilds the charts: show them at once instead of drawing them again from empty.
+  // Small height changes are ignored, because a phone's address bar causes them while scrolling.
+  useEffect(() => {
+    const main = document.querySelector("main")!;
+    const width = window.innerWidth, height = window.innerHeight;
+    main.removeAttribute("data-still");
+    const still = () => {
+      if (window.innerWidth !== width || Math.abs(window.innerHeight - height) > 200) main.setAttribute("data-still", "");
+    };
+    window.addEventListener("resize", still);
+    return () => window.removeEventListener("resize", still);
   }, [tab]);
   const move = (e: React.KeyboardEvent) => {
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;

@@ -42,14 +42,15 @@ def test_safety_and_targets_are_on_the_slides(slides):
     assert "compliance check" in safety and "illegal" not in " ".join(words(s) for s in slides).lower()
     assert f"Hire about {K['jamuna_hires_needed_nov_attendance']:.0f} people" in actions and "Check safety" in actions
     assert f"{K['jamuna_ot_per_present_day_jun']:.1f} hours a day" in actions
+    assert f"temporary plan of {K['jamuna_temporary_plan_per_day']:,} pieces a day" in actions
+    assert f"{K['jamuna_temporary_plan_per_day']:,} pieces a day" in (c.ROOT / "README.md").read_text(encoding="utf-8")
 
 
 def test_dashboard_shows_the_same_owners_and_dates(slides):
     page = (c.ROOT / "dashboard/components/Dashboard.tsx").read_text(encoding="utf-8")
     rows = [[cell.text for cell in row.cells] for sh in slides[-1].shapes if sh.has_table for row in sh.table.rows][1:]
-    jamuna = [r for r in rows if "Padma" not in r[0]]
-    assert len(jamuna) == 6
-    for action, owner, date, _ in jamuna:
+    assert len(rows) == 8
+    for action, owner, date, _ in rows:
         assert f"{owner} · {date}" in page, action
 
 

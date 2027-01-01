@@ -37,7 +37,7 @@ export function Legend({ series }: { series: Series[] }) {
 }
 
 export function Lines({ points, series, format, height = 300, fromZero = false, plan = false, highlight = false, title, axisFormat = format }: {
-  points: Point[]; series: Series[]; format: (v: number) => string; height?: number; fromZero?: boolean; plan?: boolean; highlight?: boolean; title: string; axisFormat?: (v: number) => string;
+  points: Point[]; series: Series[]; format: (v: number) => string; height?: number | "100%"; fromZero?: boolean; plan?: boolean; highlight?: boolean; title: string; axisFormat?: (v: number) => string;
 }) {
   const values = points.flatMap((p) => series.map((s) => Number(p[s.key])));
   const ticks = niceTicks(fromZero ? 0 : Math.min(...values), Math.max(...values, plan ? 1 : -Infinity), axisFormat);

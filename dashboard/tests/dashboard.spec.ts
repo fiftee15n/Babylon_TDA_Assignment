@@ -96,7 +96,7 @@ test("safety section shows the log remarks and both totals", async ({ page }) =>
 test("every first action has an owner and a date", async ({ page }) => {
   await open(page, "Overview");
   const actions = page.locator(".actions li");
-  await expect(actions).toHaveCount(5);
+  await expect(actions).toHaveCount(7);
   for (const item of await actions.all()) await expect(item.locator(".owner").first()).toContainText(" · ");
 });
 
@@ -163,6 +163,28 @@ test("animations wait for the page to be ready, then always finish", async ({ pa
     await expect(page.locator("main")).not.toHaveAttribute("data-hold", "");
     await expect.poll(() => page.evaluate(() => document.getAnimations().filter((x) => x.playState !== "finished").length)).toBe(0);
   }
+});
+
+test("resizing the window does not make the charts draw again from empty", async ({ page }) => {
+  const main = page.locator("main");
+  await expect(main).not.toHaveAttribute("data-hold", "");
+  await page.locator(".fill").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  const { width, height } = page.viewportSize()!;
+  const started = await page.evaluateHandle(() => {
+    const names: string[] = [];
+    document.addEventListener("animationstart", (e) => names.push(e.animationName));
+    return names;
+  });
+  await page.setViewportSize({ width: width === 390 ? 800 : 700, height });
+  await page.waitForTimeout(400);
+  await page.setViewportSize({ width, height: height + 1500 });
+  await page.waitForTimeout(400);
+  expect(await started.jsonValue()).toEqual([]);
+  await expect(page.locator(".fill .recharts-line-curve")).toHaveCount(8);
+  // A new tab animates as usual
+  await open(page, "Compare units");
+  await expect(main).not.toHaveAttribute("data-still", "");
 });
 
 test("nothing moves when the device asks for less motion", async ({ page }) => {
