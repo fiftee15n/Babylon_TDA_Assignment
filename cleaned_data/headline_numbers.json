@@ -21,6 +21,12 @@
   "jamuna_long_week_share_nov": 0.37155297532656023,
   "jamuna_ot_pay_bdt_jun": 568804.0,
   "jamuna_ot_pay_bdt_nov": 1175770.0,
+  "jamuna_gap_per_day_jun": 133.0,
+  "jamuna_gap_per_day_nov": 1075.7307692307693,
+  "jamuna_ot_cost_per_piece_jun": 4.7383749021175925,
+  "jamuna_ot_cost_per_piece_nov": 12.307732568485623,
+  "jamuna_pay_cost_per_piece_jun": 30.788365738658136,
+  "jamuna_pay_cost_per_piece_nov": 39.4507437376349,
   "jamuna_headcount_start": 170,
   "jamuna_headcount_end": 134,
   "leavers_by_unit": {
@@ -29,6 +35,16 @@
     "U3": 49,
     "U4": 12
   },
+  "turnover_by_unit": {
+    "U1": 0.08843537414965986,
+    "U2": 0.13090909090909092,
+    "U3": 0.3223684210526316,
+    "U4": 0.08633093525179857
+  },
+  "jamuna_ot_cost_per_piece_nov_matched": 10.740051960579851,
+  "jamuna_pay_cost_per_piece_nov_matched": 36.342202047986035,
+  "jamuna_payroll_change": 0.019716999689114667,
+  "jamuna_output_change": -0.20418686792955798,
   "jamuna_leavers_sewing": 44,
   "jamuna_leavers_workload": 25,
   "jamuna_shortfall_pcs_aug_nov": 71107,

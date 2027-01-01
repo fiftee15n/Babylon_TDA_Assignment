@@ -1,0 +1,29 @@
+unit,department,people
+U1,Cutting,14
+U1,Finishing,24
+U1,HR & Admin,6
+U1,Maintenance,12
+U1,Not recorded,6
+U1,Quality,11
+U1,Sewing,71
+U2,Cutting,20
+U2,Finishing,22
+U2,HR & Admin,5
+U2,Maintenance,4
+U2,Not recorded,4
+U2,Quality,17
+U2,Sewing,63
+U3,Cutting,16
+U3,Finishing,24
+U3,HR & Admin,5
+U3,Maintenance,8
+U3,Not recorded,6
+U3,Quality,9
+U3,Sewing,66
+U4,Cutting,12
+U4,Finishing,21
+U4,HR & Admin,5
+U4,Maintenance,4
+U4,Not recorded,4
+U4,Quality,9
+U4,Sewing,83

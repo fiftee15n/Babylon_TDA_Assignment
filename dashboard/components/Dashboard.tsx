@@ -1,20 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { Lines, RankedBars, StackedBars, type Point, type Series } from "./Charts";
-import { colour, data, dayName, k, measures, monthly, monthName, num, others, pct, weekly, type Measure, type MonthRow } from "@/lib/data";
+import { Dots, Gauge, Lines, PlanBars, RankedBars, StackedBars, UnitBars, type Point, type Series } from "./Charts";
+import { colour, data, dayName, k, measures, monthly, monthName, monthOnly, num, others, pct, weekly, type AnyMeasure, type Measure, type MonthRow } from "@/lib/data";
 
-const TABS = ["Overview", "Compare units", "Inside Jamuna", "Pay checks", "Data and method"] as const;
+const TABS = ["Overview", "Compare units", "Inside Jamuna", "Pay checks", "Background numbers", "Data and method"] as const;
 type Tab = (typeof TABS)[number];
 const BADGE = { "Act now": ["act", "●"], Watch: ["watch", "▲"], Stable: ["stable", "✓"] } as const;
 const million = (v: number) => `BDT ${(v / 1e6).toFixed(2)} million`;
 const bdt = (v: number) => `BDT ${num(v)}`;
 const jamuna = monthly.filter((r) => r.unit_name === "Jamuna");
 
+const PAY_SERIES: Series[] = [{ key: "unmatched", label: "IDs not in HR or attendance", colour: "#8f1d1d" }, { key: "overtime", label: "Overtime above attendance records", colour: "#ee8a7d" }];
+const payPoints = (): Point[] => jamuna.map((r) => ({ x: monthName(r.month, "short"), unmatched: r.unmatched_pay_bdt, overtime: r.unsupported_ot_bdt }));
+
 function toSeries(units: string[]): Series[] {
   return units.map((u) => ({ key: u, label: u, colour: colour[u], strong: u === "Jamuna" }));
 }
-function monthPoints(measure: Measure): Point[] {
+function monthPoints(measure: AnyMeasure): Point[] {
   return data.months.map((m) => {
     const p: Point = { x: monthName(m, "short") };
     monthly.filter((r) => r.month === m).forEach((r) => { p[r.unit_name] = r[measure]; });
@@ -40,10 +43,12 @@ function Choice<T extends string>({ label, options, value, onChange, show = (o) 
   );
 }
 
-function Table({ head, rows, numeric = [], label }: { head: string[]; rows: (string | number)[][]; numeric?: number[]; label: string }) {
+function Table({ head, rows, numeric = [], label, size = "" }: {
+  head: string[]; rows: (string | number)[][]; numeric?: number[]; label: string; size?: "" | "full" | "full wordy";
+}) {
   const cls = (i: number) => (numeric.includes(i) ? "n" : undefined);
   return (
-    <div className="scroll" tabIndex={0} role="region" aria-label={label}>
+    <div className={`scroll ${size}`} tabIndex={0} role="region" aria-label={label}>
       <table>
         <thead><tr>{head.map((h, i) => <th key={h} className={cls(i)}>{h}</th>)}</tr></thead>
         <tbody>{rows.map((r, j) => <tr key={j}>{r.map((v, i) => <td key={i} className={cls(i)}>{typeof v === "number" ? num(v) : v}</td>)}</tr>)}</tbody>
@@ -52,73 +57,119 @@ function Table({ head, rows, numeric = [], label }: { head: string[]; rows: (str
   );
 }
 
-function UnitCard({ row }: { row: MonthRow }) {
+function UnitCard({ row, focus, onFocus }: { row: MonthRow; focus: string | null; onFocus: (u: string) => void }) {
   const [cls, icon] = BADGE[row.status];
-  const facts = [["Rework", pct(row.rework_rate, 1)], ["Overtime per person per day", `${num(row.ot_per_present_day, 1)} h`], ["Absence", pct(row.absence_rate, 1)],
-    ["People who left", num(row.leavers)], ["Safety incidents", num(row.safety_incidents)]];
+  const before = monthly.filter((r) => r.unit_name === row.unit_name && r.month < row.month).at(-1);
+  const change = before ? Math.round(row.output_vs_plan * 100) - Math.round(before.output_vs_plan * 100) : null;
   return (
-    <article className="card" data-testid={`card-${row.unit_name}`}>
-      <header><h2>{row.unit_name}</h2><span className={`badge ${cls}`}>{icon} {row.status}</span></header>
-      <div className="big">{pct(row.output_vs_plan)}</div><div className="soft">of planned output</div>
-      <dl>{facts.map(([n, v]) => <div key={n}><dt>{n}</dt><dd>{v}</dd></div>)}</dl>
-    </article>
+    <button type="button" className="card unit" data-testid={`card-${row.unit_name}`} aria-pressed={focus === row.unit_name} onClick={() => onFocus(row.unit_name)}>
+      <span className="top"><b>{row.unit_name}</b><span className={`badge ${cls}`}>{icon} {row.status}</span></span>
+      <Gauge value={row.output_vs_plan} colour={colour[row.unit_name]} />
+      <span className="big">{pct(row.output_vs_plan)}</span>
+      <span className="soft">of plan{change === null ? "" : change === 0 ? " · same as last month" : ` · ${change > 0 ? "▲" : "▼"} ${Math.abs(change)} point${Math.abs(change) === 1 ? "" : "s"} from ${monthName(before!.month, "short")}`}</span>
+    </button>
   );
 }
 
+const PANEL: { measure: AnyMeasure | "leavers"; title: string; format: (v: number) => string; limit?: number }[] = [
+  { measure: "rework_rate", title: "Rework rate", format: (v) => pct(v, 1), limit: data.limits.act.rework_rate },
+  { measure: "absence_rate", title: "Absence rate", format: (v) => pct(v, 1), limit: data.limits.act.absence_rate },
+  { measure: "ot_per_present_day", title: "Overtime hours per person per day", format: (v) => num(v, 1) },
+  { measure: "safety_incidents", title: "Safety incidents", format: (v) => num(v) },
+  { measure: "leavers", title: "People who left", format: (v) => num(v) },
+  { measure: "turnover_rate", title: "Turnover rate", format: (v) => pct(v, 1) },
+  { measure: "gap_per_day", title: "Production gap, pieces per day", format: (v) => num(v) },
+  { measure: "ot_cost_per_piece", title: "Overtime cost per piece, BDT", format: (v) => num(v, 1) },
+  { measure: "pay_cost_per_piece", title: "Payroll cost per piece, BDT", format: (v) => num(v, 1) },
+];
+
 function Overview() {
   const [month, setMonth] = useState(data.months[data.months.length - 1]);
+  const [focus, setFocus] = useState<string | null>(null);
   const { act, watch } = data.limits;
+  const now = monthly.filter((r) => r.month === month);
+  const pieces = data.background.filter((r) => r.month === month);
+  const actions = [
+    [`${k.unmatched_ids} + ${k.unsupported_ot_employees}`, "Verify the questioned pay", `${k.unmatched_ids} unknown IDs paid in cash, ${k.unsupported_ot_employees} employees with extra overtime`],
+    [`${k.jamuna_sewing_start} → ${k.jamuna_sewing_end}`, "Rebuild Jamuna's Sewing team", "People in Sewing, June to November"],
+    [`${num(k.jamuna_ot_per_present_day_jun, 1)} → ${num(k.jamuna_ot_per_present_day_nov, 1)} h`, "Bring overtime down in steps", "Overtime per person per day, with no extra output"],
+    ["Monthly", "Match HR, attendance and payroll", "Before salaries are released"],
+  ];
   return (
     <>
-      <div className="controls"><Choice label="Month" options={data.months} value={month} onChange={setMonth} show={(m) => monthName(m, "short")} /></div>
-      <div className="grid4">{monthly.filter((r) => r.month === month).map((r) => <UnitCard key={r.unit_name} row={r} />)}</div>
-      <p className="soft" style={{ marginTop: 12, maxWidth: "none" }}>
+      <div className="controls"><Choice label="Month" options={data.months} value={month} onChange={setMonth} show={(m) => monthName(m, "short")} />
+        <p className="soft" style={{ margin: 0 }}>{focus ? `Showing ${focus}. Click it again to show all units.` : "Click a unit to highlight it in the charts."}</p></div>
+      <div className="grid4">{now.map((r) => <UnitCard key={r.unit_name} row={r} focus={focus} onFocus={(u) => setFocus(focus === u ? null : u)} />)}</div>
+      <p className="soft" style={{ margin: "10px 0 0", maxWidth: "none" }}>
         <b>Act now:</b> output below {pct(act.output_vs_plan)}, rework above {pct(act.rework_rate)} or absence above {pct(act.absence_rate)}.{" "}
-        <b>Watch:</b> output below {pct(watch.output_vs_plan)}, rework above {pct(watch.rework_rate)} or absence above {pct(watch.absence_rate)}. These limits are the analyst&apos;s judgement.
+        <b>Watch:</b> output below {pct(watch.output_vs_plan)}, rework above {pct(watch.rework_rate)} or absence above {pct(watch.absence_rate)}. These limits are the analyst&apos;s judgement. The black tick on each dial marks 100% of plan.
       </p>
-      <section className="grid2">
-        <div>
+      <div className="board two">
+        <div className="card">
           <h2>Jamuna has fallen further behind plan every month since July</h2>
-          <Lines title="Output vs plan by unit and month" points={monthPoints("output_vs_plan")} series={toSeries(data.units)} format={(v) => pct(v)} plan />
+          <Lines title="Output vs plan by unit and month" points={monthPoints("output_vs_plan")} series={toSeries(data.units)} format={(v) => pct(v)} plan focus={focus} height={285} />
         </div>
-        <div>
+        <div className="card">
           <h2>Where to act first</h2>
-          <ol>
-            <li><b>Verify the questioned pay before the next pay run.</b> {k.unmatched_ids} IDs paid in cash are missing from HR and attendance, and {k.unsupported_ot_employees} employees were paid for more overtime than was recorded.</li>
-            <li><b>Rebuild Jamuna&apos;s Sewing team.</b> It shrank from {k.jamuna_sewing_start} to {k.jamuna_sewing_end} people. Hire, or lend staff from other units.</li>
-            <li><b>Bring overtime down in steps.</b> It more than doubled, but each person makes about the same per day as in June.</li>
-            <li><b>Match HR, attendance and payroll every month,</b> before salaries are released.</li>
-          </ol>
-          <p className="soft">Also watch Padma, where output slipped from {pct(k.padma_output_jun)} to {pct(k.padma_output_nov)} of plan. Karnaphuli&apos;s October rise in absence has passed.</p>
+          <ol className="actions">{actions.map(([big, head, small]) => <li key={head}><b className="figure">{big}</b><span><b>{head}</b><br /><span className="soft">{small}</span></span></li>)}</ol>
         </div>
-      </section>
+      </div>
+      <h2 style={{ marginTop: 30 }}>All units in {monthName(month)}</h2>
+      <div className="board three">
+        {PANEL.map((p) => (
+          <div className="card" key={p.measure} data-testid={`bars-${p.measure}`}><h3>{p.title}</h3>
+            <UnitBars title={p.title} format={p.format} limit={p.limit} focus={focus} rows={now.map((r) => ({ name: r.unit_name, value: r[p.measure], colour: colour[r.unit_name] }))} />
+          </div>
+        ))}
+      </div>
+      <p className="soft" style={{ marginTop: 10, maxWidth: "none" }}>The black line on rework and absence marks the &quot;Act now&quot; limit. A production gap below zero means the unit was ahead of plan.</p>
+      <div className="board two even">
+        <div className="card"><h2>Planned and produced pieces in {monthName(month)}</h2>
+          <PlanBars title="Planned and produced pieces" focus={focus} format={(v) => num(v)}
+            rows={pieces.map((r) => ({ name: r.unit_name, planned: r.planned_pcs, produced: r.produced_pcs, colour: colour[r.unit_name] }))} /></div>
+        <div className="card"><h2>Jamuna&apos;s output fell, but its payroll did not</h2>
+          <Lines title="Jamuna payroll and output, June = 100" height={250} format={(v) => num(v)}
+            series={[{ key: "output", label: "Output", colour: colour.Jamuna, strong: true }, { key: "payroll", label: "Payroll", colour: colour.Padma }]}
+            points={data.jamunaIndex.map((r) => ({ x: monthName(r.month, "short"), payroll: r.payroll, output: r.output }))} />
+          <p className="soft" style={{ margin: "6px 0 0" }}>June = 100. Payroll includes the questioned pay.</p></div>
+        <div className="card"><h2>Overtime and rework rose together at Jamuna</h2>
+          <Dots title="Overtime against rework, one dot per unit and month" focus={focus} xName="Overtime hours per person per day" yName="Rework rate" xFormat={(v) => num(v, 1)} yFormat={(v) => pct(v, 1)}
+            groups={toSeries(data.units).map((s) => ({ ...s, dots: monthly.filter((r) => r.unit_name === s.key).map((r) => ({ x: r.ot_per_present_day, y: r.rework_rate, label: `${s.label}, ${monthName(r.month)}` })) }))} />
+          <p className="soft" style={{ margin: "6px 0 0" }}>One dot per unit per month. This shows a pattern, not proof of cause.</p></div>
+        <div className="card"><h2>Questioned pay at Jamuna began in August</h2>
+          <StackedBars title="Questioned pay at Jamuna by month" series={PAY_SERIES} format={bdt} height={250} points={payPoints()} />
+          <p className="soft" style={{ margin: "6px 0 0" }}>BDT by month. Unverified, not proven wrong.</p></div>
+      </div>
     </>
   );
 }
 
 function Compare() {
-  const [measure, setMeasure] = useState<Measure>("output_vs_plan");
+  const [measure, setMeasure] = useState<AnyMeasure>("output_vs_plan");
   const [units, setUnits] = useState<string[]>(data.units);
-  const [grain, setGrain] = useState<"Month" | "Week">("Month");
+  const [chosenGrain, setGrain] = useState<"Month" | "Week">("Month");
+  const noWeeks = monthOnly.includes(measure);
+  const grain = noWeeks ? "Month" : chosenGrain;
   const m = measures[measure];
   const toggle = (u: string) => setUnits((now) => data.units.filter((x) => (x === u ? !now.includes(x) : now.includes(x))));
   return (
     <>
       <div className="controls">
         <label className="field"><span>Measure</span>
-          <select value={measure} onChange={(e) => setMeasure(e.target.value as Measure)}>
+          <select value={measure} onChange={(e) => setMeasure(e.target.value as AnyMeasure)}>
             {Object.entries(measures).map(([key, v]) => <option key={key} value={key}>{v.label}</option>)}
           </select>
         </label>
         <div className="field" role="group" aria-label="Units"><span>Units</span>
           <div className="choice">{data.units.map((u) => <button key={u} type="button" aria-pressed={units.includes(u)} onClick={() => toggle(u)}>{u}</button>)}</div>
         </div>
-        <Choice label="Show by" options={["Month", "Week"] as const} value={grain} onChange={setGrain} />
+        {noWeeks ? <p className="soft" style={{ margin: 0 }}>Shown by month only: payroll and headcount are monthly.</p>
+          : <Choice label="Show by" options={["Month", "Week"] as const} value={grain} onChange={setGrain} />}
       </div>
       <h2>{m.label}</h2><p className="soft">{m.meaning}</p>
       {units.length === 0 ? <p className="note">Choose at least one unit.</p> : (
         <>
-          <Lines title={`${m.label} by unit`} points={grain === "Month" ? monthPoints(measure) : weekPoints(measure)} series={toSeries(units)} format={m.format}
+          <Lines title={`${m.label} by unit`} points={grain === "Month" ? monthPoints(measure) : weekPoints(measure as Measure)} series={toSeries(units)} format={m.format}
             height={360} plan={measure === "output_vs_plan"} fromZero={measure === "safety_incidents"} />
           {grain === "Week" && <p className="soft">Weeks start on Saturday. The first and last weeks have fewer working days.</p>}
           <section><h3>Monthly values</h3>
@@ -148,13 +199,14 @@ function InsideJamuna() {
       <h2>More overtime did not buy more output</h2>
       <p>Overtime rose from {num(k.jamuna_ot_per_present_day_jun, 1)} to {num(k.jamuna_ot_per_present_day_nov, 1)} hours per person per day, yet each person still made about 30 pieces a day. Output fell because fewer people were at work: {num(k.jamuna_present_per_day_jun)} a day in June, {num(k.jamuna_present_per_day_nov)} in November.</p>
       <div className="grid2">
-        {(["ot_per_present_day", "pcs_per_person_day", "present_per_day", "rework_rate"] as Measure[]).map((m) => (
+        {(["ot_per_present_day", "pcs_per_person_day", "present_per_day", "rework_rate", "ot_cost_per_piece", "pay_cost_per_piece"] as AnyMeasure[]).map((m) => (
           <div key={m}><h3>{measures[m].label}</h3>
             <Lines title={`${measures[m].label}: Jamuna against other units`} height={210} fromZero series={pair} format={measures[m].format}
               points={jamuna.map((r, i) => ({ x: monthName(r.month, "short"), jamuna: r[m], others: others[i][m] }))} />
           </div>
         ))}
       </div>
+      <p className="soft" style={{ marginTop: 12, maxWidth: "none" }}>Both cost charts include Jamuna&apos;s unverified pay. Without it, November would be BDT {num(k.jamuna_ot_cost_per_piece_nov_matched, 1)} of overtime and BDT {num(k.jamuna_pay_cost_per_piece_nov_matched, 1)} of payroll per piece, still well above June.</p>
       <section>
         <h2>People are leaving, mostly from Sewing</h2>
         <div className="controls"><Choice label="Show leavers by" options={["Reason", "Department", "Month"] as const} value={by} onChange={setBy} /></div>
@@ -163,6 +215,7 @@ function InsideJamuna() {
           <div>
             <p><b>{left.U3} people left Jamuna</b> in six months, against {left.U1} at Padma, {left.U2} at Meghna and {left.U4} at Karnaphuli.</p>
             <ul>
+              <li>That is a turnover rate of {pct(k.turnover_by_unit.U3)}, against {pct(k.turnover_by_unit.U1)} at Padma, {pct(k.turnover_by_unit.U2)} at Meghna and {pct(k.turnover_by_unit.U4)} at Karnaphuli.</li>
               <li>{k.jamuna_leavers_sewing} of the {left.U3} worked in Sewing.</li>
               <li>{k.jamuna_leavers_workload} gave &quot;Workload / long hours&quot; as the reason.</li>
               <li>Leavers worked about the same overtime as Sewing colleagues who stayed ({num(k.sewing_leaver_ot, 2)} against {num(k.sewing_stayer_ot, 2)} hours a day). Long hours affect the whole team, not a few people.</li>
@@ -187,7 +240,6 @@ function InsideJamuna() {
 }
 
 function PayChecks() {
-  const series: Series[] = [{ key: "unmatched", label: "IDs not in HR or attendance", colour: "#8f1d1d" }, { key: "overtime", label: "Overtime above attendance records", colour: "#ee8a7d" }];
   return (
     <>
       <h2>{million(k.questioned_pay_bdt)} of Jamuna&apos;s pay needs checking</h2>
@@ -199,8 +251,7 @@ function PayChecks() {
       </div>
       <section className="grid2">
         <div><h3>Questioned pay at Jamuna by month (BDT)</h3>
-          <StackedBars title="Questioned pay at Jamuna by month" series={series} format={bdt}
-            points={jamuna.map((r) => ({ x: monthName(r.month, "short"), unmatched: r.unmatched_pay_bdt, overtime: r.unsupported_ot_bdt }))} /></div>
+          <StackedBars title="Questioned pay at Jamuna by month" series={PAY_SERIES} format={bdt} points={payPoints()} /></div>
         <div><h3>Related audit remarks at Jamuna</h3>
           <Table label="Audit remarks" head={["Date", "Remark"]} rows={data.remarks.map((r) => [dayName(r.date), r.audit_remarks])} />
           <p className="soft" style={{ marginTop: 12 }}>Why this is unlikely to be random error: absent days agree in all {num(k.reconciliation.employee_months_compared)} employee-months compared, and overtime agrees everywhere else apart from {k.reconciliation.ot_small_gaps} one-hour differences.</p></div>
@@ -215,6 +266,43 @@ function PayChecks() {
               rows={data.unmatchedIds.map((r) => [r.person, r.months_paid, monthName(r.first_month), monthName(r.last_month), r.payment_mode])} /></div>
         </div>
       </details>
+    </>
+  );
+}
+
+type BackgroundKey = "headcount_end" | "joiners" | "ot_hours" | "average_net_pay" | "planned_pcs" | "produced_pcs" | "rework_pcs" | "downtime_min";
+const BACKGROUND: { key: BackgroundKey; label: string; what: string; feeds: string; why: string }[] = [
+  { key: "headcount_end", label: "Active headcount", what: "People employed at the end of the period.", feeds: "Turnover rate", why: "Units differ in size, so the number alone says nothing about performance." },
+  { key: "joiners", label: "New hires", what: "People who joined in the period.", feeds: "Headcount and turnover rate", why: "Hiring matters only when compared with how many people left." },
+  { key: "ot_hours", label: "Total overtime hours", what: "All overtime hours recorded in attendance.", feeds: "Overtime per person per day", why: "A bigger unit always has more hours. Hours per person is fairer." },
+  { key: "average_net_pay", label: "Average net salary (BDT per month)", what: "Total net pay ÷ number of payslips.", feeds: "Payroll cost per piece", why: "It rises with overtime, so a higher figure can be bad news. Jamuna's includes unverified pay." },
+  { key: "planned_pcs", label: "Planned production (pieces)", what: "Pieces the unit was asked to make.", feeds: "Output vs plan, production gap", why: "It is a target, not a result." },
+  { key: "produced_pcs", label: "Actual production (pieces)", what: "Pieces the unit made.", feeds: "Output vs plan and both costs per piece", why: "Each unit has a different plan, so totals cannot be compared directly." },
+  { key: "rework_pcs", label: "Rework quantity (pieces)", what: "Pieces that failed the first quality check. Days with no entry are not included.", feeds: "Rework rate", why: "A unit that makes more will usually rework more. The rate is fairer." },
+  { key: "downtime_min", label: "Total downtime (minutes)", what: "All production minutes lost.", feeds: "Downtime per day", why: "Months have different numbers of working days. Minutes per day is fairer." },
+];
+
+function Background() {
+  const [period, setPeriod] = useState("all");
+  const rows = data.background.filter((r) => r.month === period);
+  const departments = [...new Set(data.workforce.map((r) => r.department))].filter((d) => d !== "Not recorded").concat("Not recorded");
+  const codes = ["U1", "U2", "U3", "U4"];
+  const people = (u: string, d?: string) => data.workforce.filter((r) => r.unit === u && (!d || r.department === d)).reduce((s, r) => s + r.people, 0);
+  return (
+    <>
+      <h2>The numbers behind the main measures</h2>
+      <p>These work in the background. The main measures are calculated from them or explained by them. They are kept off the first page because most are plain totals: a bigger unit gets a bigger number, whether it is doing well or badly.</p>
+      <div className="controls"><Choice label="Period" options={["all", ...data.months]} value={period} onChange={setPeriod} show={(m) => (m === "all" ? "All six months" : monthName(m, "short"))} /></div>
+      <Table label="Background numbers" size="full" head={["Number", ...data.units]} numeric={[1, 2, 3, 4]} rows={BACKGROUND.map((b) => [b.label, ...rows.map((r) => num(r[b.key]))])} />
+      <section><h2>What each one means, and why it stays in the background</h2>
+        <Table label="Descriptions" size="full wordy" head={["Number", "What it is", "Used for", "Why it is in the background"]}
+          rows={[...BACKGROUND.map((b) => [b.label, b.what, b.feeds, b.why]),
+            ["Workforce distribution", "People in each department at the end of November.", "Finding where Jamuna lost people", "It describes how a unit is organised. It is not good or bad by itself."]]} />
+      </section>
+      <section><h2>Workforce distribution, end of November</h2>
+        <Table label="Workforce distribution" size="full" head={["Department", ...data.units]} numeric={[1, 2, 3, 4]}
+          rows={[...departments.map((d) => [d, ...codes.map((u) => people(u, d))]), ["Total", ...codes.map((u) => people(u))]]} />
+      </section>
     </>
   );
 }
@@ -246,7 +334,7 @@ function Method() {
   );
 }
 
-const PANELS: Record<Tab, () => React.ReactNode> = { Overview, "Compare units": Compare, "Inside Jamuna": InsideJamuna, "Pay checks": PayChecks, "Data and method": Method };
+const PANELS: Record<Tab, () => React.ReactNode> = { Overview, "Compare units": Compare, "Inside Jamuna": InsideJamuna, "Pay checks": PayChecks, "Background numbers": Background, "Data and method": Method };
 
 export default function Dashboard() {
   const [tab, setTab] = useState<Tab>("Overview");

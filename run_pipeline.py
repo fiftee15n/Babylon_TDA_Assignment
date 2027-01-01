@@ -7,7 +7,7 @@ import pandas as pd
 from src import config as c
 from src.clean import clean_all, load_raw
 from src.export import write_dashboard
-from src.metrics import headline_numbers, leavers, unit_daily, unit_monthly
+from src.metrics import headline_numbers, leavers, unit_daily, unit_monthly, workforce
 from src.reconcile import reconcile
 
 
@@ -25,7 +25,7 @@ def build(raw_dir=c.RAW_DIR):
     left = leavers(data)
     gaps, paid = checks["ot_gaps"], checks["unmatched"]
     public = dict(
-        unit_daily=daily, unit_monthly=monthly, leavers=left,
+        unit_daily=daily, unit_monthly=monthly, leavers=left, workforce=workforce(data),
         # Masked and without money, because pay per hour would reveal a salary
         ot_gap_by_employee=gaps.assign(person=gaps.emp_id.map(mask(gaps.emp_id, "Employee")))
         .groupby(["person", "unit", "department", "designation"]).agg(

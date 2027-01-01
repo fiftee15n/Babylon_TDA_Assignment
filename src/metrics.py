@@ -75,10 +75,38 @@ def headcount(data):
     return pd.DataFrame(rows)
 
 
+def costs(m):
+    """KPIs that need payroll or HR data, so they exist by month but not by week."""
+    m["turnover_rate"] = m.leavers / ((m.headcount_start + m.headcount_end) / 2)
+    m["gap_per_day"] = (m.planned_pcs - m.produced_pcs) / m.days      # above zero = behind plan
+    m["ot_cost_per_piece"] = m.ot_pay_bdt / m.produced_pcs
+    m["pay_cost_per_piece"] = m.net_pay_bdt / m.produced_pcs
+    return m
+
+
+def background(monthly):
+    """Totals that explain the main KPIs, for each month and for all six months."""
+    add_up = ["joiners", "ot_hours", "net_pay_bdt", "payslips", "planned_pcs", "produced_pcs", "rework_pcs", "downtime_min"]
+    whole = monthly.groupby(["unit", "unit_name"])[add_up].sum().reset_index().assign(month="all")
+    last = monthly[monthly.month == c.MONTHS[-1]].set_index("unit").headcount_end
+    whole["headcount_end"] = whole.unit.map(last)                     # people cannot be added across months
+    b = pd.concat([whole, monthly[["month", "unit", "unit_name", "headcount_end", *add_up]]], ignore_index=True)
+    b["average_net_pay"] = b.net_pay_bdt / b.payslips
+    return b[["month", "unit_name", "headcount_end", "joiners", "ot_hours", "average_net_pay",
+              "planned_pcs", "produced_pcs", "rework_pcs", "downtime_min"]]
+
+
+def workforce(data):
+    """People on the books at the end of November, by unit and department."""
+    e = data["employees"]
+    now = e[e.exit_date.isna()]
+    return now.groupby(["unit", "department"]).size().rename("people").reset_index()
+
+
 def unit_monthly(data, daily, checks):
     m = summarise(daily, ["month", "unit"]).merge(headcount(data), on=["month", "unit"], validate="one_to_one")
     pay = data["payroll"].groupby(["month", "unit"]).agg(net_pay_bdt=("net_pay", "sum"), ot_pay_bdt=("ot_amount", "sum"),
-                                                         ot_hours_paid=("ot_hours_paid", "sum")).reset_index()
+                                                         ot_hours_paid=("ot_hours_paid", "sum"), payslips=("emp_id", "size")).reset_index()
     m = m.merge(pay, on=["month", "unit"], validate="one_to_one")
 
     def total(df, col, name):
@@ -98,7 +126,7 @@ def unit_monthly(data, daily, checks):
     w["long"] = w.hours > c.LONG_WEEK_HOURS
     m = m.merge(w.groupby(["month", "unit"]).long.mean().rename("long_week_share").reset_index(), validate="one_to_one")
     m.insert(2, "unit_name", m.unit.map(c.UNITS))
-    return m
+    return costs(m)
 
 
 def leavers(data):
@@ -115,12 +143,22 @@ def headline_numbers(monthly, daily, data, checks, leaver_table):
     first, last = j.loc["2026-06"], j.loc["2026-11"]
     k = {}
     for col in ("output_vs_plan", "rework_rate", "ot_per_present_day", "absence_rate", "downtime_per_day", "safety_incidents",
-                "present_per_day", "pcs_per_hour", "pcs_per_person_day", "long_week_share", "ot_pay_bdt"):
+                "present_per_day", "pcs_per_hour", "pcs_per_person_day", "long_week_share", "ot_pay_bdt",
+                "gap_per_day", "ot_cost_per_piece", "pay_cost_per_piece"):
         k[f"jamuna_{col}_jun"], k[f"jamuna_{col}_nov"] = float(first[col]), float(last[col])
     k["jamuna_headcount_start"], k["jamuna_headcount_end"] = int(first.headcount_start), int(last.headcount_end)
     by_unit = leaver_table.groupby("unit").leavers.sum()
     k["leavers_by_unit"] = {u: int(by_unit[u]) for u in c.UNITS}
     jl = leaver_table.query("unit == 'U3'")
+    average = (monthly[monthly.month == c.MONTHS[0]].set_index("unit").headcount_start
+               + monthly[monthly.month == c.MONTHS[-1]].set_index("unit").headcount_end) / 2
+    k["turnover_by_unit"] = {u: float(by_unit[u] / average[u]) for u in c.UNITS}      # whole six months
+    # November costs again, leaving out the pay that could not be matched
+    doubtful = checks["unmatched"].query("month == '2026-11'")
+    k["jamuna_ot_cost_per_piece_nov_matched"] = float((last.ot_pay_bdt - doubtful.ot_amount.sum() - last.unsupported_ot_bdt) / last.produced_pcs)
+    k["jamuna_pay_cost_per_piece_nov_matched"] = float((last.net_pay_bdt - last.unmatched_pay_bdt - last.unsupported_ot_bdt) / last.produced_pcs)
+    k["jamuna_payroll_change"] = float(last.net_pay_bdt / first.net_pay_bdt - 1)
+    k["jamuna_output_change"] = float(last.produced_pcs / first.produced_pcs - 1)
     k["jamuna_leavers_sewing"] = int(jl.query("department == 'Sewing'").leavers.sum())
     k["jamuna_leavers_workload"] = int(jl[jl.exit_reason.str.startswith("Workload")].leavers.sum())
     late = j.loc["2026-08":"2026-11"]

@@ -34,6 +34,25 @@ def test_months_add_up_to_days():
         assert d[col].sum() == pytest.approx(m[col].sum())
 
 
+def test_cost_and_staffing_measures():
+    m = read("unit_monthly")
+    assert (m.ot_cost_per_piece * m.produced_pcs).tolist() == pytest.approx(m.ot_pay_bdt.tolist())
+    assert (m.pay_cost_per_piece * m.produced_pcs).tolist() == pytest.approx(m.net_pay_bdt.tolist())
+    assert (m.gap_per_day * m.days).sum() == pytest.approx((m.planned_pcs - m.produced_pcs).sum())
+    assert (m.ot_cost_per_piece < m.pay_cost_per_piece).all() and m.turnover_rate.between(0, 1).all()
+    assert K["jamuna_ot_cost_per_piece_jun"] < K["jamuna_ot_cost_per_piece_nov_matched"] < K["jamuna_ot_cost_per_piece_nov"]
+    assert K["jamuna_pay_cost_per_piece_jun"] < K["jamuna_pay_cost_per_piece_nov_matched"] < K["jamuna_pay_cost_per_piece_nov"]
+
+
+def test_background_numbers_add_up():
+    b = pd.DataFrame(WEB["background"])
+    months, whole = b[b.month != "all"], b[b.month == "all"].set_index("unit_name")
+    for col in ("joiners", "ot_hours", "planned_pcs", "produced_pcs", "rework_pcs", "downtime_min"):
+        assert months.groupby("unit_name")[col].sum().to_dict() == pytest.approx(whole[col].to_dict())
+    people = read("workforce").groupby("unit").people.sum()
+    assert {c.UNITS[u]: n for u, n in people.items()} == whole.headcount_end.to_dict()
+
+
 def test_headcount_rolls_forward():
     m = read("unit_monthly").sort_values(["unit", "month"])
     assert (m.headcount_start + m.joiners - m.leavers == m.headcount_end).all()
@@ -64,6 +83,8 @@ def test_headline_claims_are_true():
     assert m.loc["U3"].pcs_per_person_day.between(29, 31).all(), "'about 30 pieces a day'"
     others = m.drop("U3", level="unit")
     assert others.output_vs_plan.min() > .95 and others.rework_rate.max() < .035, "'broadly stable'"
+    index = pd.DataFrame(WEB["jamunaIndex"])
+    assert index.payroll.min() >= 100 and index.output.iloc[-1] < 80, "'output fell, but its payroll did not'"
     assert K["exceptions_outside_jamuna"] == 0 and K["unmatched_all_cash"]
     assert abs(K["sewing_leaver_ot"] - K["sewing_stayer_ot"]) < .1
 

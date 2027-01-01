@@ -133,6 +133,26 @@ def test_unsupported_overtime(k, staff, punches, payslips):
     assert sum(g * 2 * payslips[key]["basic_salary"] / 208 for key, g in big.items()) == pytest.approx(k["unsupported_ot_bdt"])
 
 
+def test_costs_gap_and_turnover(k, staff, payslips):
+    days = {(unit(r["unit"]), day(r["log_date"])): value(r["produced_pcs"]) for r in sheet("unit_operations_log.xlsx")}
+    for m, tag in ((6, "jun"), (11, "nov")):
+        made = [v / 10 if v > 9000 else v for (u, d), v in days.items() if u == 3 and d.month == m]
+        slips = [r for (_, mm), r in payslips.items() if mm == m and unit(r["unit"]) == 3]
+        ot = sum(r["ot_hours_paid"] * 2 * r["basic_salary"] / 208 for r in slips)
+        net = ot + sum(value(r["earned_gross"]) - r["absent_deduction"] + r["attendance_bonus"] for r in slips)
+        assert ot / sum(made) == pytest.approx(k[f"jamuna_ot_cost_per_piece_{tag}"], abs=.01)
+        assert net / sum(made) == pytest.approx(k[f"jamuna_pay_cost_per_piece_{tag}"], abs=.01)
+        assert 4750 - sum(made) / len(made) == pytest.approx(k[f"jamuna_gap_per_day_{tag}"])
+    june = dt.date(2026, 6, 1)
+    for u in range(1, 5):
+        team = [r for r in staff.values() if unit(r["unit"]) == u]
+        # Nobody with a blank join date started after 1 June (see the pipeline's assumption)
+        start = sum(not r["join_date"] or day(r["join_date"]) < june for r in team)
+        left = sum(bool(r["exit_date"]) for r in team)
+        end = len(team) - left
+        assert left / ((start + end) / 2) == pytest.approx(k["turnover_by_unit"][f"U{u}"])
+
+
 def test_log_reasons_are_true(staff, punches):
     """The quality log says nobody marked Active has attendance after their exit date."""
     for (e, d) in punches:

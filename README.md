@@ -17,16 +17,21 @@ A review of four manufacturing units, June to November 2026: how they are doing,
 | Pieces made per person per day             |        29 |        30 | Almost the same   |
 | People at work each day                    |       158 |       121 | 37 fewer people   |
 | Safety incidents in the month              |         0 |        10 | 10 more           |
+| Pieces short of plan each day              |       133 |     1,076 | 8 times higher    |
+| Overtime cost for each piece made          |   BDT 4.7 |  BDT 12.3 | More than doubled |
+| Payroll cost for each piece made           |  BDT 30.8 |  BDT 39.5 | 28% higher        |
 
 **What is going wrong**
 
 1. **Longer hours are not helping.** Overtime more than doubled, but each person makes about the same number of pieces. Output fell because fewer people are at work.
-2. **People are leaving.** Jamuna lost 49 people, and the other units lost 12 to 18 each. Its Sewing team shrank from 101 to 66.
+2. **People are leaving.** Jamuna lost 49 people, about 32% of its staff. The other units lost 9% to 13%. Jamuna's Sewing team shrank from 101 to 66.
 3. **Some pay cannot be explained.** About BDT 1.26 million paid at Jamuna does not match staff or attendance records:
    - BDT 854,694 went in cash to 8 ID numbers that are not on the staff list.
    - BDT 403,870 went to 78 employees for overtime that attendance does not show.
 
    This pay needs checking. It is **not proof of fraud**.
+
+4. **Jamuna pays more for less.** From June to November its payroll rose 2% while output fell 20%. Leaving out the unexplained pay, each piece still cost more: BDT 36.3 in November against BDT 30.8 in June.
 
 **What to do first**
 
@@ -41,6 +46,41 @@ A review of four manufacturing units, June to November 2026: how they are doing,
 2. **Compare:** check whether staff, attendance and pay records agree.
 3. **Measure:** calculate the results for each unit.
 4. **Share:** show them in the dashboard and slides.
+
+## What was measured
+
+**Main measures.** These show whether a unit is doing well or badly.
+
+| Measure | What it tells you |
+|---|---|
+| Output vs plan | Did the unit make what it was asked to make? |
+| Production gap | How many pieces short is it each day? |
+| Rework rate | How much work failed the first quality check? |
+| Overtime per person | How long are people working? |
+| Pieces per person | How much does each person make in a day? |
+| Absence rate | How often are people missing? |
+| People at work | How many people are there to do the job? |
+| Turnover rate | What share of the staff is leaving? |
+| Overtime cost per piece | Is overtime money producing more? |
+| Payroll cost per piece | How much pay goes into each piece? |
+| Downtime per day | How much production time is lost? |
+| Safety incidents | Are people getting hurt? |
+
+**Background numbers.** The main measures are calculated from these or explained by them.
+
+| Number | What it is | Used for |
+|---|---|---|
+| Active headcount | People employed at the end of the period | Turnover rate |
+| New hires | People who joined | Headcount and turnover rate |
+| Workforce distribution | People in each department | Finding where staff were lost |
+| Total overtime hours | All overtime hours worked | Overtime per person |
+| Average net salary | Total net pay ÷ number of payslips | Payroll cost per piece |
+| Planned production | Pieces the unit was asked to make | Output vs plan, production gap |
+| Actual production | Pieces the unit made | Output vs plan, costs per piece |
+| Rework quantity | Pieces that failed the first check | Rework rate |
+| Total downtime | All production minutes lost | Downtime per day |
+
+**Why are they in the background?** Most are plain totals. A bigger unit gets a bigger number whether it is doing well or badly, so comparing totals would be unfair. Rates and "per person" or "per piece" figures are fairer. The dashboard has a **Background numbers** tab with all the values.
 
 ## Problems found in the data
 
@@ -65,6 +105,8 @@ The [full list of fixes](cleaned_data/data_quality_log.csv) gives the reason for
 - Attendance records show the hours people really worked.
 - More than 8 hours of overtime in one day is a typing mistake.
 - Someone with no joining date joined just before their first day in attendance.
+- Turnover rate is the number of people who left ÷ the average of the starting and ending headcount.
+- Costs per piece use all pay recorded, including Jamuna's unexplained pay, unless stated.
 - The dashboard limits for "Act now" and "Watch" are my own judgement, not company targets.
 
 ## What this review cannot tell you

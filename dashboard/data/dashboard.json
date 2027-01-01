@@ -48,6 +48,12 @@
   "jamuna_long_week_share_nov": 0.37155297532656023,
   "jamuna_ot_pay_bdt_jun": 568804.0,
   "jamuna_ot_pay_bdt_nov": 1175770.0,
+  "jamuna_gap_per_day_jun": 133.0,
+  "jamuna_gap_per_day_nov": 1075.7307692307693,
+  "jamuna_ot_cost_per_piece_jun": 4.7383749021175925,
+  "jamuna_ot_cost_per_piece_nov": 12.307732568485623,
+  "jamuna_pay_cost_per_piece_jun": 30.788365738658136,
+  "jamuna_pay_cost_per_piece_nov": 39.4507437376349,
   "jamuna_headcount_start": 170,
   "jamuna_headcount_end": 134,
   "leavers_by_unit": {
@@ -56,6 +62,16 @@
    "U3": 49,
    "U4": 12
   },
+  "turnover_by_unit": {
+   "U1": 0.08843537414965986,
+   "U2": 0.13090909090909092,
+   "U3": 0.3223684210526316,
+   "U4": 0.08633093525179857
+  },
+  "jamuna_ot_cost_per_piece_nov_matched": 10.740051960579851,
+  "jamuna_pay_cost_per_piece_nov_matched": 36.342202047986035,
+  "jamuna_payroll_change": 0.019716999689114667,
+  "jamuna_output_change": -0.20418686792955798,
   "jamuna_leavers_sewing": 44,
   "jamuna_leavers_workload": 25,
   "jamuna_shortfall_pcs_aug_nov": 71107,
@@ -108,6 +124,10 @@
    "present_per_day": 140.230769,
    "downtime_per_day": 32.769231,
    "safety_incidents": 2.0,
+   "turnover_rate": 0.013423,
+   "gap_per_day": 24.346154,
+   "ot_cost_per_piece": 4.640931,
+   "pay_cost_per_piece": 34.27795,
    "status": "Stable",
    "leavers": 2,
    "unmatched_pay_bdt": 0.0,
@@ -124,6 +144,10 @@
    "present_per_day": 129.923077,
    "downtime_per_day": 33.153846,
    "safety_incidents": 3.0,
+   "turnover_rate": 0.014337,
+   "gap_per_day": 90.538462,
+   "ot_cost_per_piece": 4.455918,
+   "pay_cost_per_piece": 32.768039,
    "status": "Stable",
    "leavers": 2,
    "unmatched_pay_bdt": 0.0,
@@ -140,6 +164,10 @@
    "present_per_day": 158.076923,
    "downtime_per_day": 36.269231,
    "safety_incidents": 0.0,
+   "turnover_rate": 0.029762,
+   "gap_per_day": 133.0,
+   "ot_cost_per_piece": 4.738375,
+   "pay_cost_per_piece": 30.788366,
    "status": "Stable",
    "leavers": 5,
    "unmatched_pay_bdt": 0.0,
@@ -156,6 +184,10 @@
    "present_per_day": 129.192308,
    "downtime_per_day": 29.653846,
    "safety_incidents": 1.0,
+   "turnover_rate": 0.021583,
+   "gap_per_day": 91.615385,
+   "ot_cost_per_piece": 4.350275,
+   "pay_cost_per_piece": 32.700171,
    "status": "Stable",
    "leavers": 3,
    "unmatched_pay_bdt": 0.0,
@@ -172,6 +204,10 @@
    "present_per_day": 139.538462,
    "downtime_per_day": 34.192308,
    "safety_incidents": 1.0,
+   "turnover_rate": 0.013514,
+   "gap_per_day": 25.923077,
+   "ot_cost_per_piece": 4.638578,
+   "pay_cost_per_piece": 34.058644,
    "status": "Stable",
    "leavers": 2,
    "unmatched_pay_bdt": 0.0,
@@ -188,6 +224,10 @@
    "present_per_day": 128.5,
    "downtime_per_day": 38.0,
    "safety_incidents": 0.0,
+   "turnover_rate": 0.028881,
+   "gap_per_day": 132.076923,
+   "ot_cost_per_piece": 4.440214,
+   "pay_cost_per_piece": 32.72879,
    "status": "Stable",
    "leavers": 4,
    "unmatched_pay_bdt": 0.0,
@@ -204,6 +244,10 @@
    "present_per_day": 154.692308,
    "downtime_per_day": 46.230769,
    "safety_incidents": 3.0,
+   "turnover_rate": 0.018018,
+   "gap_per_day": 60.076923,
+   "ot_cost_per_piece": 6.199167,
+   "pay_cost_per_piece": 31.168971,
    "status": "Watch",
    "leavers": 3,
    "unmatched_pay_bdt": 0.0,
@@ -220,6 +264,10 @@
    "present_per_day": 130.115385,
    "downtime_per_day": 34.423077,
    "safety_incidents": 1.0,
+   "turnover_rate": 0.0,
+   "gap_per_day": 69.307692,
+   "ot_cost_per_piece": 4.270558,
+   "pay_cost_per_piece": 32.624533,
    "status": "Stable",
    "leavers": 0,
    "unmatched_pay_bdt": 0.0,
@@ -236,6 +284,10 @@
    "present_per_day": 139.814815,
    "downtime_per_day": 35.074074,
    "safety_incidents": 2.0,
+   "turnover_rate": 0.013514,
+   "gap_per_day": 63.555556,
+   "ot_cost_per_piece": 4.670145,
+   "pay_cost_per_piece": 33.30244,
    "status": "Stable",
    "leavers": 2,
    "unmatched_pay_bdt": 0.0,
@@ -252,6 +304,10 @@
    "present_per_day": 128.333333,
    "downtime_per_day": 36.592593,
    "safety_incidents": 0.0,
+   "turnover_rate": 0.021661,
+   "gap_per_day": 114.555556,
+   "ot_cost_per_piece": 4.414649,
+   "pay_cost_per_piece": 31.383392,
    "status": "Stable",
    "leavers": 3,
    "unmatched_pay_bdt": 0.0,
@@ -268,6 +324,10 @@
    "present_per_day": 147.555556,
    "downtime_per_day": 61.962963,
    "safety_incidents": 2.0,
+   "turnover_rate": 0.06135,
+   "gap_per_day": 197.814815,
+   "ot_cost_per_piece": 9.677989,
+   "pay_cost_per_piece": 34.780309,
    "status": "Act now",
    "leavers": 10,
    "unmatched_pay_bdt": 214139.0,
@@ -284,6 +344,10 @@
    "present_per_day": 130.222222,
    "downtime_per_day": 33.925926,
    "safety_incidents": 3.0,
+   "turnover_rate": 0.0,
+   "gap_per_day": 20.666667,
+   "ot_cost_per_piece": 4.21899,
+   "pay_cost_per_piece": 30.999559,
    "status": "Stable",
    "leavers": 0,
    "unmatched_pay_bdt": 0.0,
@@ -300,6 +364,10 @@
    "present_per_day": 138.653846,
    "downtime_per_day": 32.653846,
    "safety_incidents": 0.0,
+   "turnover_rate": 0.0,
+   "gap_per_day": 94.769231,
+   "ot_cost_per_piece": 4.707533,
+   "pay_cost_per_piece": 34.508214,
    "status": "Stable",
    "leavers": 0,
    "unmatched_pay_bdt": 0.0,
@@ -316,6 +384,10 @@
    "present_per_day": 129.538462,
    "downtime_per_day": 36.346154,
    "safety_incidents": 3.0,
+   "turnover_rate": 0.029197,
+   "gap_per_day": 53.307692,
+   "ot_cost_per_piece": 4.899888,
+   "pay_cost_per_piece": 32.549409,
    "status": "Stable",
    "leavers": 4,
    "unmatched_pay_bdt": 0.0,
@@ -332,6 +404,10 @@
    "present_per_day": 138.653846,
    "downtime_per_day": 73.269231,
    "safety_incidents": 5.0,
+   "turnover_rate": 0.091205,
+   "gap_per_day": 535.692308,
+   "ot_cost_per_piece": 11.322938,
+   "pay_cost_per_piece": 37.945461,
    "status": "Act now",
    "leavers": 14,
    "unmatched_pay_bdt": 212618.0,
@@ -348,6 +424,10 @@
    "present_per_day": 130.269231,
    "downtime_per_day": 34.730769,
    "safety_incidents": 1.0,
+   "turnover_rate": 0.028881,
+   "gap_per_day": 34.769231,
+   "ot_cost_per_piece": 4.147063,
+   "pay_cost_per_piece": 32.075594,
    "status": "Stable",
    "leavers": 4,
    "unmatched_pay_bdt": 0.0,
@@ -364,6 +444,10 @@
    "present_per_day": 137.576923,
    "downtime_per_day": 36.153846,
    "safety_incidents": 2.0,
+   "turnover_rate": 0.027119,
+   "gap_per_day": 109.269231,
+   "ot_cost_per_piece": 4.538103,
+   "pay_cost_per_piece": 34.186748,
    "status": "Stable",
    "leavers": 4,
    "unmatched_pay_bdt": 0.0,
@@ -380,6 +464,10 @@
    "present_per_day": 129.153846,
    "downtime_per_day": 35.923077,
    "safety_incidents": 1.0,
+   "turnover_rate": 0.007326,
+   "gap_per_day": -73.576923,
+   "ot_cost_per_piece": 5.685541,
+   "pay_cost_per_piece": 32.414405,
    "status": "Stable",
    "leavers": 1,
    "unmatched_pay_bdt": 0.0,
@@ -396,6 +484,10 @@
    "present_per_day": 126.961538,
    "downtime_per_day": 79.423077,
    "safety_incidents": 7.0,
+   "turnover_rate": 0.069686,
+   "gap_per_day": 918.038462,
+   "ot_cost_per_piece": 12.488593,
+   "pay_cost_per_piece": 39.468689,
    "status": "Act now",
    "leavers": 10,
    "unmatched_pay_bdt": 213185.0,
@@ -412,6 +504,10 @@
    "present_per_day": 124.807692,
    "downtime_per_day": 33.346154,
    "safety_incidents": 0.0,
+   "turnover_rate": 0.021739,
+   "gap_per_day": 165.769231,
+   "ot_cost_per_piece": 4.220173,
+   "pay_cost_per_piece": 32.310456,
    "status": "Watch",
    "leavers": 3,
    "unmatched_pay_bdt": 0.0,
@@ -428,6 +524,10 @@
    "present_per_day": 135.538462,
    "downtime_per_day": 36.423077,
    "safety_incidents": 0.0,
+   "turnover_rate": 0.02069,
+   "gap_per_day": 167.576923,
+   "ot_cost_per_piece": 4.762678,
+   "pay_cost_per_piece": 34.575961,
    "status": "Watch",
    "leavers": 3,
    "unmatched_pay_bdt": 0.0,
@@ -444,6 +544,10 @@
    "present_per_day": 128.307692,
    "downtime_per_day": 36.0,
    "safety_incidents": 2.0,
+   "turnover_rate": 0.029304,
+   "gap_per_day": 59.769231,
+   "ot_cost_per_piece": 5.041051,
+   "pay_cost_per_piece": 32.718771,
    "status": "Stable",
    "leavers": 4,
    "unmatched_pay_bdt": 0.0,
@@ -460,6 +564,10 @@
    "present_per_day": 121.153846,
    "downtime_per_day": 82.961538,
    "safety_incidents": 10.0,
+   "turnover_rate": 0.051282,
+   "gap_per_day": 1075.730769,
+   "ot_cost_per_piece": 12.307733,
+   "pay_cost_per_piece": 39.450744,
    "status": "Act now",
    "leavers": 7,
    "unmatched_pay_bdt": 214752.0,
@@ -476,6 +584,10 @@
    "present_per_day": 129.653846,
    "downtime_per_day": 31.192308,
    "safety_incidents": 0.0,
+   "turnover_rate": 0.01444,
+   "gap_per_day": 12.884615,
+   "ot_cost_per_piece": 4.198391,
+   "pay_cost_per_piece": 32.059479,
    "status": "Stable",
    "leavers": 2,
    "unmatched_pay_bdt": 0.0,
@@ -1790,7 +1902,11 @@
    "pcs_per_person_day": 27.052971,
    "present_per_day": 133.115385,
    "downtime_per_day": 95.576923,
-   "safety_incidents": 6.0
+   "safety_incidents": 6.0,
+   "turnover_rate": 0.016374,
+   "gap_per_day": 68.833333,
+   "ot_cost_per_piece": 4.486416,
+   "pay_cost_per_piece": 33.271208
   },
   {
    "month": "2026-07",
@@ -1801,7 +1917,11 @@
    "pcs_per_person_day": 27.081723,
    "present_per_day": 132.717949,
    "downtime_per_day": 106.615385,
-   "safety_incidents": 2.0
+   "safety_incidents": 2.0,
+   "turnover_rate": 0.014101,
+   "gap_per_day": 75.769231,
+   "ot_cost_per_piece": 4.45451,
+   "pay_cost_per_piece": 33.158134
   },
   {
    "month": "2026-08",
@@ -1812,7 +1932,11 @@
    "pcs_per_person_day": 27.13862,
    "present_per_day": 132.790123,
    "downtime_per_day": 105.592593,
-   "safety_incidents": 5.0
+   "safety_incidents": 5.0,
+   "turnover_rate": 0.011723,
+   "gap_per_day": 66.259259,
+   "ot_cost_per_piece": 4.438605,
+   "pay_cost_per_piece": 31.917777
   },
   {
    "month": "2026-09",
@@ -1823,7 +1947,11 @@
    "pcs_per_person_day": 27.172394,
    "present_per_day": 132.820513,
    "downtime_per_day": 103.730769,
-   "safety_incidents": 4.0
+   "safety_incidents": 4.0,
+   "turnover_rate": 0.018868,
+   "gap_per_day": 60.948718,
+   "ot_cost_per_piece": 4.589998,
+   "pay_cost_per_piece": 33.062294
   },
   {
    "month": "2026-10",
@@ -1834,7 +1962,11 @@
    "pcs_per_person_day": 27.605305,
    "present_per_day": 130.512821,
    "downtime_per_day": 105.423077,
-   "safety_incidents": 3.0
+   "safety_incidents": 3.0,
+   "turnover_rate": 0.018957,
+   "gap_per_day": 67.153846,
+   "ot_cost_per_piece": 4.837038,
+   "pay_cost_per_piece": 32.98377
   },
   {
    "month": "2026-11",
@@ -1845,7 +1977,523 @@
    "pcs_per_person_day": 27.369172,
    "present_per_day": 131.166667,
    "downtime_per_day": 103.615385,
-   "safety_incidents": 2.0
+   "safety_incidents": 2.0,
+   "turnover_rate": 0.021429,
+   "gap_per_day": 80.076923,
+   "ot_cost_per_piece": 4.670924,
+   "pay_cost_per_piece": 33.125183
+  }
+ ],
+ "background": [
+  {
+   "month": "all",
+   "unit_name": "Padma",
+   "headcount_end": 144,
+   "joiners": 7,
+   "ot_hours": 25868.5,
+   "average_net_pay": 22131.510045,
+   "planned_pcs": 593460.0,
+   "produced_pcs": 580775.0,
+   "rework_pcs": 17126.0,
+   "downtime_min": 5424.0
+  },
+  {
+   "month": "all",
+   "unit_name": "Meghna",
+   "headcount_end": 135,
+   "joiners": 13,
+   "ot_hours": 26796.5,
+   "average_net_pay": 21865.457245,
+   "planned_pcs": 577760.0,
+   "produced_pcs": 567852.0,
+   "rework_pcs": 16806.0,
+   "downtime_min": 5653.0
+  },
+  {
+   "month": "all",
+   "unit_name": "Jamuna",
+   "headcount_end": 134,
+   "joiners": 13,
+   "ot_hours": 55928.5,
+   "average_net_pay": 23772.863179,
+   "planned_pcs": 745750.0,
+   "produced_pcs": 669623.0,
+   "rework_pcs": 40531.0,
+   "downtime_min": 9945.0
+  },
+  {
+   "month": "all",
+   "unit_name": "Karnaphuli",
+   "headcount_end": 138,
+   "joiners": 10,
+   "ot_hours": 23190.5,
+   "average_net_pay": 20817.212085,
+   "planned_pcs": 557350.0,
+   "produced_pcs": 547059.0,
+   "rework_pcs": 16168.0,
+   "downtime_min": 5163.0
+  },
+  {
+   "month": "2026-06",
+   "unit_name": "Padma",
+   "headcount_end": 148,
+   "joiners": 0,
+   "ot_hours": 4323.5,
+   "average_net_pay": 22314.26,
+   "planned_pcs": 98280.0,
+   "produced_pcs": 97647.0,
+   "rework_pcs": 2776.0,
+   "downtime_min": 852.0
+  },
+  {
+   "month": "2026-06",
+   "unit_name": "Meghna",
+   "headcount_end": 139,
+   "joiners": 1,
+   "ot_hours": 4023.5,
+   "average_net_pay": 21688.723404,
+   "planned_pcs": 95680.0,
+   "produced_pcs": 93326.0,
+   "rework_pcs": 2851.0,
+   "downtime_min": 862.0
+  },
+  {
+   "month": "2026-06",
+   "unit_name": "Jamuna",
+   "headcount_end": 166,
+   "joiners": 1,
+   "ot_hours": 5698.5,
+   "average_net_pay": 21613.432749,
+   "planned_pcs": 123500.0,
+   "produced_pcs": 120042.0,
+   "rework_pcs": 3515.0,
+   "downtime_min": 943.0
+  },
+  {
+   "month": "2026-06",
+   "unit_name": "Karnaphuli",
+   "headcount_end": 138,
+   "joiners": 1,
+   "ot_hours": 3905.0,
+   "average_net_pay": 20853.432624,
+   "planned_pcs": 92300.0,
+   "produced_pcs": 89918.0,
+   "rework_pcs": 2792.0,
+   "downtime_min": 771.0
+  },
+  {
+   "month": "2026-07",
+   "unit_name": "Padma",
+   "headcount_end": 148,
+   "joiners": 2,
+   "ot_hours": 4338.5,
+   "average_net_pay": 22162.186667,
+   "planned_pcs": 98280.0,
+   "produced_pcs": 97606.0,
+   "rework_pcs": 2802.0,
+   "downtime_min": 889.0
+  },
+  {
+   "month": "2026-07",
+   "unit_name": "Meghna",
+   "headcount_end": 138,
+   "joiners": 3,
+   "ot_hours": 3951.0,
+   "average_net_pay": 21261.267606,
+   "planned_pcs": 95680.0,
+   "produced_pcs": 92246.0,
+   "rework_pcs": 2647.0,
+   "downtime_min": 988.0
+  },
+  {
+   "month": "2026-07",
+   "unit_name": "Jamuna",
+   "headcount_end": 167,
+   "joiners": 4,
+   "ot_hours": 7618.0,
+   "average_net_pay": 22356.952941,
+   "planned_pcs": 123500.0,
+   "produced_pcs": 121938.0,
+   "rework_pcs": 5167.0,
+   "downtime_min": 1202.0
+  },
+  {
+   "month": "2026-07",
+   "unit_name": "Karnaphuli",
+   "headcount_end": 140,
+   "joiners": 2,
+   "ot_hours": 3872.0,
+   "average_net_pay": 21088.964286,
+   "planned_pcs": 92300.0,
+   "produced_pcs": 90498.0,
+   "rework_pcs": 2610.0,
+   "downtime_min": 895.0
+  },
+  {
+   "month": "2026-08",
+   "unit_name": "Padma",
+   "headcount_end": 148,
+   "joiners": 2,
+   "ot_hours": 4481.5,
+   "average_net_pay": 22278.0,
+   "planned_pcs": 102060.0,
+   "produced_pcs": 100344.0,
+   "rework_pcs": 3127.0,
+   "downtime_min": 947.0
+  },
+  {
+   "month": "2026-08",
+   "unit_name": "Meghna",
+   "headcount_end": 139,
+   "joiners": 4,
+   "ot_hours": 4154.0,
+   "average_net_pay": 21275.950704,
+   "planned_pcs": 99360.0,
+   "produced_pcs": 96267.0,
+   "rework_pcs": 3013.0,
+   "downtime_min": 988.0
+  },
+  {
+   "month": "2026-08",
+   "unit_name": "Jamuna",
+   "headcount_end": 159,
+   "joiners": 2,
+   "ot_hours": 10147.5,
+   "average_net_pay": 24151.485876,
+   "planned_pcs": 128250.0,
+   "produced_pcs": 122909.0,
+   "rework_pcs": 7013.0,
+   "downtime_min": 1673.0
+  },
+  {
+   "month": "2026-08",
+   "unit_name": "Karnaphuli",
+   "headcount_end": 140,
+   "joiners": 0,
+   "ot_hours": 4014.0,
+   "average_net_pay": 21100.071429,
+   "planned_pcs": 95850.0,
+   "produced_pcs": 95292.0,
+   "rework_pcs": 2899.0,
+   "downtime_min": 916.0
+  },
+  {
+   "month": "2026-09",
+   "unit_name": "Padma",
+   "headcount_end": 149,
+   "joiners": 1,
+   "ot_hours": 4307.0,
+   "average_net_pay": 22190.865772,
+   "planned_pcs": 98280.0,
+   "produced_pcs": 95816.0,
+   "rework_pcs": 2986.0,
+   "downtime_min": 849.0
+  },
+  {
+   "month": "2026-09",
+   "unit_name": "Meghna",
+   "headcount_end": 135,
+   "joiners": 0,
+   "ot_hours": 4551.0,
+   "average_net_pay": 22080.676259,
+   "planned_pcs": 95680.0,
+   "produced_pcs": 94294.0,
+   "rework_pcs": 2666.0,
+   "downtime_min": 945.0
+  },
+  {
+   "month": "2026-09",
+   "unit_name": "Jamuna",
+   "headcount_end": 148,
+   "joiners": 3,
+   "ot_hours": 10844.0,
+   "average_net_pay": 24457.411765,
+   "planned_pcs": 123500.0,
+   "produced_pcs": 109572.0,
+   "rework_pcs": 8172.0,
+   "downtime_min": 1905.0
+  },
+  {
+   "month": "2026-09",
+   "unit_name": "Karnaphuli",
+   "headcount_end": 137,
+   "joiners": 1,
+   "ot_hours": 3823.5,
+   "average_net_pay": 20791.35461,
+   "planned_pcs": 92300.0,
+   "produced_pcs": 91396.0,
+   "rework_pcs": 2772.0,
+   "downtime_min": 903.0
+  },
+  {
+   "month": "2026-10",
+   "unit_name": "Padma",
+   "headcount_end": 146,
+   "joiners": 1,
+   "ot_hours": 4157.5,
+   "average_net_pay": 21751.66,
+   "planned_pcs": 98280.0,
+   "produced_pcs": 95439.0,
+   "rework_pcs": 2813.0,
+   "downtime_min": 940.0
+  },
+  {
+   "month": "2026-10",
+   "unit_name": "Meghna",
+   "headcount_end": 138,
+   "joiners": 4,
+   "ot_hours": 5468.0,
+   "average_net_pay": 22758.410072,
+   "planned_pcs": 95680.0,
+   "produced_pcs": 97593.0,
+   "rework_pcs": 2877.0,
+   "downtime_min": 934.0
+  },
+  {
+   "month": "2026-10",
+   "unit_name": "Jamuna",
+   "headcount_end": 139,
+   "joiners": 1,
+   "ot_hours": 11155.0,
+   "average_net_pay": 25046.528662,
+   "planned_pcs": 123500.0,
+   "produced_pcs": 99631.0,
+   "rework_pcs": 8561.0,
+   "downtime_min": 2065.0
+  },
+  {
+   "month": "2026-10",
+   "unit_name": "Karnaphuli",
+   "headcount_end": 139,
+   "joiners": 5,
+   "ot_hours": 3747.0,
+   "average_net_pay": 20021.105634,
+   "planned_pcs": 92300.0,
+   "produced_pcs": 87990.0,
+   "rework_pcs": 2358.0,
+   "downtime_min": 867.0
+  },
+  {
+   "month": "2026-11",
+   "unit_name": "Padma",
+   "headcount_end": 144,
+   "joiners": 1,
+   "ot_hours": 4260.5,
+   "average_net_pay": 22091.687075,
+   "planned_pcs": 98280.0,
+   "produced_pcs": 93923.0,
+   "rework_pcs": 2622.0,
+   "downtime_min": 947.0
+  },
+  {
+   "month": "2026-11",
+   "unit_name": "Meghna",
+   "headcount_end": 135,
+   "joiners": 1,
+   "ot_hours": 4649.0,
+   "average_net_pay": 22156.021583,
+   "planned_pcs": 95680.0,
+   "produced_pcs": 94126.0,
+   "rework_pcs": 2752.0,
+   "downtime_min": 936.0
+  },
+  {
+   "month": "2026-11",
+   "unit_name": "Jamuna",
+   "headcount_end": 134,
+   "joiners": 2,
+   "ot_hours": 10465.5,
+   "average_net_pay": 25293.751678,
+   "planned_pcs": 123500.0,
+   "produced_pcs": 95531.0,
+   "rework_pcs": 8103.0,
+   "downtime_min": 2157.0
+  },
+  {
+   "month": "2026-11",
+   "unit_name": "Karnaphuli",
+   "headcount_end": 138,
+   "joiners": 1,
+   "ot_hours": 3829.0,
+   "average_net_pay": 21059.642857,
+   "planned_pcs": 92300.0,
+   "produced_pcs": 91965.0,
+   "rework_pcs": 2737.0,
+   "downtime_min": 811.0
+  }
+ ],
+ "workforce": [
+  {
+   "unit": "U1",
+   "department": "Cutting",
+   "people": 14
+  },
+  {
+   "unit": "U1",
+   "department": "Finishing",
+   "people": 24
+  },
+  {
+   "unit": "U1",
+   "department": "HR & Admin",
+   "people": 6
+  },
+  {
+   "unit": "U1",
+   "department": "Maintenance",
+   "people": 12
+  },
+  {
+   "unit": "U1",
+   "department": "Not recorded",
+   "people": 6
+  },
+  {
+   "unit": "U1",
+   "department": "Quality",
+   "people": 11
+  },
+  {
+   "unit": "U1",
+   "department": "Sewing",
+   "people": 71
+  },
+  {
+   "unit": "U2",
+   "department": "Cutting",
+   "people": 20
+  },
+  {
+   "unit": "U2",
+   "department": "Finishing",
+   "people": 22
+  },
+  {
+   "unit": "U2",
+   "department": "HR & Admin",
+   "people": 5
+  },
+  {
+   "unit": "U2",
+   "department": "Maintenance",
+   "people": 4
+  },
+  {
+   "unit": "U2",
+   "department": "Not recorded",
+   "people": 4
+  },
+  {
+   "unit": "U2",
+   "department": "Quality",
+   "people": 17
+  },
+  {
+   "unit": "U2",
+   "department": "Sewing",
+   "people": 63
+  },
+  {
+   "unit": "U3",
+   "department": "Cutting",
+   "people": 16
+  },
+  {
+   "unit": "U3",
+   "department": "Finishing",
+   "people": 24
+  },
+  {
+   "unit": "U3",
+   "department": "HR & Admin",
+   "people": 5
+  },
+  {
+   "unit": "U3",
+   "department": "Maintenance",
+   "people": 8
+  },
+  {
+   "unit": "U3",
+   "department": "Not recorded",
+   "people": 6
+  },
+  {
+   "unit": "U3",
+   "department": "Quality",
+   "people": 9
+  },
+  {
+   "unit": "U3",
+   "department": "Sewing",
+   "people": 66
+  },
+  {
+   "unit": "U4",
+   "department": "Cutting",
+   "people": 12
+  },
+  {
+   "unit": "U4",
+   "department": "Finishing",
+   "people": 21
+  },
+  {
+   "unit": "U4",
+   "department": "HR & Admin",
+   "people": 5
+  },
+  {
+   "unit": "U4",
+   "department": "Maintenance",
+   "people": 4
+  },
+  {
+   "unit": "U4",
+   "department": "Not recorded",
+   "people": 4
+  },
+  {
+   "unit": "U4",
+   "department": "Quality",
+   "people": 9
+  },
+  {
+   "unit": "U4",
+   "department": "Sewing",
+   "people": 83
+  }
+ ],
+ "jamunaIndex": [
+  {
+   "month": "2026-06",
+   "payroll": 100.0,
+   "output": 100.0
+  },
+  {
+   "month": "2026-07",
+   "payroll": 102.835171,
+   "output": 101.579447
+  },
+  {
+   "month": "2026-08",
+   "payroll": 115.663748,
+   "output": 102.388331
+  },
+  {
+   "month": "2026-09",
+   "payroll": 112.496642,
+   "output": 91.278053
+  },
+  {
+   "month": "2026-10",
+   "payroll": 106.396499,
+   "output": 82.996784
+  },
+  {
+   "month": "2026-11",
+   "payroll": 101.9717,
+   "output": 79.581313
   }
  ],
  "leavers": [

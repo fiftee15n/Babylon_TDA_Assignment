@@ -1,6 +1,6 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from "recharts";
 
 export type Series = { key: string; label: string; colour: string; strong?: boolean };
 export type Point = { x: string } & Record<string, string | number>;
@@ -16,6 +16,7 @@ export function niceTicks(min: number, max: number): number[] {
   const first = Math.floor(min / step + 1e-9), last = Math.ceil(max / step - 1e-9);
   return Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toPrecision(10)));
 }
+const faded = (key: string, focus: string | null) => (focus && focus !== key ? 0.18 : 1);
 const axis = (ticks: number[]) => ({ ticks, domain: [ticks[0], ticks[ticks.length - 1]] as [number, number] });
 
 export function Legend({ series }: { series: Series[] }) {
@@ -26,8 +27,8 @@ export function Legend({ series }: { series: Series[] }) {
   );
 }
 
-export function Lines({ points, series, format, height = 300, fromZero = false, plan = false, title }: {
-  points: Point[]; series: Series[]; format: (v: number) => string; height?: number; fromZero?: boolean; plan?: boolean; title: string;
+export function Lines({ points, series, format, height = 300, fromZero = false, plan = false, focus = null, title }: {
+  points: Point[]; series: Series[]; format: (v: number) => string; height?: number; fromZero?: boolean; plan?: boolean; focus?: string | null; title: string;
 }) {
   const values = points.flatMap((p) => series.map((s) => Number(p[s.key])));
   const ticks = niceTicks(fromZero ? 0 : Math.min(...values), Math.max(...values, plan ? 1 : -Infinity));
@@ -42,8 +43,8 @@ export function Lines({ points, series, format, height = 300, fromZero = false, 
           <Tooltip contentStyle={box} formatter={(v, name) => [format(Number(v)), name]} />
           {plan && <ReferenceLine y={1} stroke="#7d8890" label={{ value: "Plan", position: "insideBottomLeft", fontSize: 12, fill: "#56616a" }} />}
           {series.map((s) => (
-            <Line key={s.key} dataKey={s.key} name={s.label} stroke={s.colour} strokeWidth={s.strong ? 3 : 2}
-              dot={points.length > 10 ? false : { r: 3.5, fill: s.colour, strokeWidth: 0 }} activeDot={{ r: 5 }} isAnimationActive={false} />
+            <Line key={s.key} dataKey={s.key} name={s.label} stroke={s.colour} strokeWidth={s.strong ? 3 : 2} strokeOpacity={faded(s.key, focus)}
+              dot={points.length > 10 ? false : { r: 3.5, fill: s.colour, strokeWidth: 0, fillOpacity: faded(s.key, focus) }} activeDot={{ r: 5 }} isAnimationActive={false} />
           ))}
         </LineChart>
       </ResponsiveContainer>
@@ -51,12 +52,12 @@ export function Lines({ points, series, format, height = 300, fromZero = false, 
   );
 }
 
-export function StackedBars({ points, series, format, title }: { points: Point[]; series: Series[]; format: (v: number) => string; title: string }) {
+export function StackedBars({ points, series, format, title, height = 300 }: { points: Point[]; series: Series[]; format: (v: number) => string; title: string; height?: number }) {
   const ticks = niceTicks(0, Math.max(...points.map((p) => series.reduce((sum, s) => sum + Number(p[s.key]), 0))));
   return (
     <figure aria-label={title}>
       <Legend series={series} />
-      <ResponsiveContainer width="100%" height={300}>
+      <ResponsiveContainer width="100%" height={height}>
         <BarChart data={points} margin={{ top: 12, right: 8, bottom: 0, left: 0 }} barSize={38}>
           <CartesianGrid vertical={false} stroke="#e9edf0" />
           <XAxis dataKey="x" tick={tick} tickLine={false} axisLine={{ stroke: "#cfd6dc" }} />
@@ -81,6 +82,98 @@ export function RankedBars({ rows, colour, title }: { rows: { name: string; valu
             <LabelList dataKey="value" position="right" style={{ fontSize: 13, fill: "#1c2329" }} />
           </Bar>
         </BarChart>
+      </ResponsiveContainer>
+    </figure>
+  );
+}
+
+/** Half-circle dial from 0% to 110%, with a tick at 100% of plan. */
+export function Gauge({ value, colour }: { value: number; colour: string }) {
+  const point = (share: number, r: number) => {
+    const angle = Math.PI * (1 - Math.min(Math.max(share, 0), 1.1) / 1.1);
+    return `${(80 + r * Math.cos(angle)).toFixed(2)} ${(80 - r * Math.sin(angle)).toFixed(2)}`;
+  };
+  const arc = (to: number) => `M ${point(0, 64)} A 64 64 0 0 1 ${point(to, 64)}`;
+  const [x1, y1] = point(1, 52).split(" "), [x2, y2] = point(1, 77).split(" ");
+  return (
+    <svg viewBox="0 0 160 88" aria-hidden="true" className="gauge">
+      <path d={arc(1.1)} fill="none" stroke="#e9edf0" strokeWidth="15" />
+      <path d={arc(value)} fill="none" stroke={colour} strokeWidth="15" />
+      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#1c2329" strokeWidth="2" />
+    </svg>
+  );
+}
+
+export type UnitValue = { name: string; value: number; colour: string };
+
+/** One small bar per unit. The optional line marks the "Act now" limit. */
+export function UnitBars({ rows, format, title, focus, limit }: {
+  rows: UnitValue[]; format: (v: number) => string; title: string; focus: string | null; limit?: number;
+}) {
+  // Drawn directly rather than with Recharts, which hides the label of a zero value
+  const low = Math.min(0, ...rows.map((r) => r.value));
+  const span = Math.max(...rows.map((r) => r.value), limit ?? 0) - low || 1;
+  const at = (v: number) => `${((v - low) / span) * 100}%`;
+  return (
+    <figure className="ubars" aria-label={`${title}: ${rows.map((r) => `${r.name} ${format(r.value)}`).join(", ")}`}>
+      {rows.map((r) => (
+        <div key={r.name} className="ubar" style={{ opacity: focus && focus !== r.name ? 0.25 : 1 }} data-dim={Boolean(focus && focus !== r.name)}>
+          <span>{r.name}</span>
+          <div className="track">
+            <i style={{ left: at(Math.min(0, r.value)), width: `${(Math.abs(r.value) / span) * 100}%`, background: r.colour }} />
+            {limit !== undefined && <em style={{ left: at(limit) }} />}
+          </div>
+          <b>{format(r.value)}</b>
+        </div>
+      ))}
+    </figure>
+  );
+}
+
+export function PlanBars({ rows, format, title, focus }: {
+  rows: { name: string; planned: number; produced: number; colour: string }[]; format: (v: number) => string; title: string; focus: string | null;
+}) {
+  const ticks = niceTicks(0, Math.max(...rows.flatMap((r) => [r.planned, r.produced])));
+  return (
+    <figure aria-label={`${title}: ${rows.map((r) => `${r.name} planned ${format(r.planned)}, produced ${format(r.produced)}`).join("; ")}`}>
+      <Legend series={[{ key: "p", label: "Planned", colour: "#d3dae0" }, { key: "m", label: "Produced (unit colour)", colour: "#d0393a" }]} />
+      <ResponsiveContainer width="100%" height={250}>
+        <BarChart data={rows} margin={{ top: 12, right: 8, bottom: 0, left: 0 }} barSize={26} barGap={2}>
+          <CartesianGrid vertical={false} stroke="#e9edf0" />
+          <XAxis dataKey="name" tick={tick} tickLine={false} axisLine={{ stroke: "#cfd6dc" }} interval={0} />
+          <YAxis tick={tick} tickLine={false} axisLine={false} tickFormatter={(v) => `${Math.round(v / 1000)}k`} width={48} {...axis(ticks)} />
+          <Tooltip contentStyle={box} cursor={{ fill: "#f4f6f8" }} formatter={(v, name) => [`${format(Number(v))} pieces`, name]} />
+          <Bar dataKey="planned" name="Planned" fill="#d3dae0" isAnimationActive={false} />
+          <Bar dataKey="produced" name="Produced" isAnimationActive={false}>
+            {rows.map((r) => <Cell key={r.name} fill={r.colour} fillOpacity={faded(r.name, focus)} />)}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </figure>
+  );
+}
+
+export type Dot = { x: number; y: number; label: string };
+
+export function Dots({ groups, xName, yName, xFormat, yFormat, title, focus }: {
+  groups: (Series & { dots: Dot[] })[]; xName: string; yName: string; xFormat: (v: number) => string; yFormat: (v: number) => string; title: string; focus: string | null;
+}) {
+  const all = groups.flatMap((g) => g.dots);
+  return (
+    <figure aria-label={title}>
+      <Legend series={groups} />
+      <ResponsiveContainer width="100%" height={250}>
+        <ScatterChart margin={{ top: 12, right: 16, bottom: 18, left: 0 }}>
+          <CartesianGrid stroke="#e9edf0" />
+          <XAxis type="number" dataKey="x" name={xName} tick={tick} tickLine={false} axisLine={{ stroke: "#cfd6dc" }} tickFormatter={xFormat} {...axis(niceTicks(0, Math.max(...all.map((d) => d.x))))}
+            label={{ value: xName, position: "insideBottom", offset: -12, fontSize: 12, fill: "#56616a" }} />
+          <YAxis type="number" dataKey="y" name={yName} tick={tick} tickLine={false} axisLine={false} tickFormatter={yFormat} width={48} {...axis(niceTicks(0, Math.max(...all.map((d) => d.y))))} />
+          <Tooltip cursor={false} content={({ active, payload }) => {
+            const d = payload?.[0]?.payload as Dot | undefined;
+            return active && d ? <div className="tip"><b>{d.label}</b><br />{xName}: {xFormat(d.x)}<br />{yName}: {yFormat(d.y)}</div> : null;
+          }} />
+          {groups.map((g) => <Scatter key={g.key} name={g.label} data={g.dots} fill={g.colour} fillOpacity={faded(g.key, focus)} stroke="#fff" strokeWidth={1.5} isAnimationActive={false} />)}
+        </ScatterChart>
       </ResponsiveContainer>
     </figure>
   );
