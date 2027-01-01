@@ -89,6 +89,22 @@ test("safety section shows the log remarks and both totals", async ({ page }) =>
   expect(new Set(ticks.slice(1).map((t, i) => t - ticks[i])).size).toBe(1);      // even steps, so no label was rounded
 });
 
+test("every first action has an owner and a date", async ({ page }) => {
+  await open(page, "Overview");
+  const actions = page.locator(".actions li");
+  await expect(actions).toHaveCount(5);
+  for (const item of await actions.all()) await expect(item.locator(".owner").first()).toContainText(" · ");
+});
+
+test("ring charts show each unit's share of the six-month total", async ({ page }) => {
+  for (const [key, title] of [["short", "Pieces short of plan"], ["leavers", "People who left"], ["safety_incidents", "Safety incidents"]] as const) {
+    const ring = page.getByRole("figure", { name: `${title}: Padma` });
+    const total = data.shares.reduce((sum, r) => sum + r[key], 0);
+    await expect(ring.locator(".middle b")).toHaveText(total.toLocaleString("en-US"));
+    await expect(ring.locator("li b")).toHaveText(data.shares.map((r) => pct(r[key] / total)));
+  }
+});
+
 test("background numbers change with the period and are all explained", async ({ page }) => {
   await open(page, "Background numbers");
   const made = page.getByRole("region", { name: "Background numbers" }).getByRole("row", { name: "Actual production" }).getByRole("cell").nth(3);

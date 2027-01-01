@@ -44,6 +44,14 @@ def test_cost_and_staffing_measures():
     assert K["jamuna_pay_cost_per_piece_jun"] < K["jamuna_pay_cost_per_piece_nov_matched"] < K["jamuna_pay_cost_per_piece_nov"]
 
 
+def test_slices_match_the_monthly_table():
+    m = read("unit_monthly")
+    by = m.assign(short=m.planned_pcs - m.produced_pcs).groupby("unit_name")[["short", "leavers", "safety_incidents"]].sum()
+    s = pd.DataFrame(WEB["shares"]).set_index("unit_name")
+    assert s.to_dict() == by.loc[s.index].to_dict()
+    assert (s > 0).all().all() and (s.loc["Jamuna"] / s.sum() > .5).all(), "Jamuna is over half of every slice"
+
+
 def test_background_numbers_add_up():
     b = pd.DataFrame(WEB["background"])
     months, whole = b[b.month != "all"], b[b.month == "all"].set_index("unit_name")

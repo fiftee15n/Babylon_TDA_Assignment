@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Dots, Gauge, Lines, PlanBars, RankedBars, StackedBars, UnitBars, type Point, type Series } from "./Charts";
+import { Donut, Dots, Gauge, Lines, PlanBars, RankedBars, StackedBars, UnitBars, type Point, type Series } from "./Charts";
 import { colour, data, dayName, k, measures, monthly, monthName, monthOnly, num, others, pct, weekly, type AnyMeasure, type Measure, type MonthRow } from "@/lib/data";
 
 const TABS = ["Overview", "Compare units", "Inside Jamuna", "Pay checks", "Background numbers", "Data and method"] as const;
@@ -83,18 +83,21 @@ const PANEL: { measure: AnyMeasure; title: string; format: (v: number) => string
   { measure: "pay_cost_per_piece", title: "Payroll cost per piece, BDT", format: (v) => num(v, 1) },
 ];
 
+const SLICES = [["short", "Pieces short of plan", "pieces"], ["leavers", "People who left", "people"], ["safety_incidents", "Safety incidents", "incidents"]] as const;
+
 function Overview() {
   const [month, setMonth] = useState(data.months[data.months.length - 1]);
   const [focus, setFocus] = useState<string | null>(null);
   const { act, watch } = data.limits;
   const now = monthly.filter((r) => r.month === month);
   const pieces = data.background.filter((r) => r.month === month);
-  const actions = [
-    [`0 → ${k.jamuna_safety_incidents_nov}`, "Check safety and working hours at Jamuna", `Incidents a month, June to November. ${pct(k.jamuna_long_week_share_nov)} of working weeks were over 60 hours in November`],
-    [`${k.unmatched_ids} + ${k.unsupported_ot_employees}`, "Verify the questioned pay", `${k.unmatched_ids} unknown IDs paid in cash, ${k.unsupported_ot_employees} employees with extra overtime`],
-    [`${k.jamuna_sewing_start} → ${k.jamuna_sewing_end}`, "Rebuild Jamuna's Sewing team", "People in Sewing, June to November"],
-    [`${num(k.jamuna_ot_per_present_day_jun, 1)} → ${num(k.jamuna_ot_per_present_day_nov, 1)} h`, "Bring overtime down in steps", "Overtime per person per day, with no extra output"],
-    ["Monthly", "Match HR, attendance and payroll", "Before salaries are released"],
+  // Owners and dates are the same as on the last slide; tests/test_deck.py checks this
+  const actions: [string, string, string, string[]][] = [
+    [`0 → ${k.jamuna_safety_incidents_nov}`, "Check safety and working hours at Jamuna", `Incidents a month, June to November. ${pct(k.jamuna_long_week_share_nov)} of working weeks were over 60 hours in November`, ["Compliance, Jamuna manager · 15 January"]],
+    [`${k.unmatched_ids} + ${k.unsupported_ot_employees}`, "Verify the questioned pay", `${k.unmatched_ids} unknown IDs paid in cash, ${k.unsupported_ot_employees} employees with extra overtime`, ["IDs: Internal Audit, HR · Next pay run", "Overtime: Internal Audit, Payroll · 31 January"]],
+    [`${k.jamuna_sewing_start} → ${k.jamuna_sewing_end}`, "Rebuild Jamuna's Sewing team", "People in Sewing, June to November", ["HR, Jamuna manager · 31 March"]],
+    [`${num(k.jamuna_ot_per_present_day_jun, 1)} → ${num(k.jamuna_ot_per_present_day_nov, 1)} h`, "Bring overtime down in steps", "Overtime per person per day, with no extra output", ["Jamuna manager · 31 March"]],
+    ["Monthly", "Match HR, attendance and payroll", "Before salaries are released", ["Payroll · January pay"]],
   ];
   return (
     <>
@@ -108,12 +111,20 @@ function Overview() {
       <div className="board two">
         <div className="card">
           <h2>Jamuna has fallen further behind plan every month since July</h2>
-          <Lines title="Output vs plan by unit and month" points={monthPoints("output_vs_plan")} series={toSeries(data.units)} format={(v) => pct(v, 1)} axisFormat={(v) => pct(v)} plan focus={focus} height={360} />
+          <Lines title="Output vs plan by unit and month" points={monthPoints("output_vs_plan")} series={toSeries(data.units)} format={(v) => pct(v, 1)} axisFormat={(v) => pct(v)} plan focus={focus} height={400} />
         </div>
         <div className="card">
           <h2>Where to act first</h2>
-          <ol className="actions">{actions.map(([big, head, small]) => <li key={head}><b className="figure">{big}</b><span><b>{head}</b><br /><span className="soft">{small}</span></span></li>)}</ol>
+          <ol className="actions">{actions.map(([big, head, small, owners]) => <li key={head}><b className="figure">{big}</b><span><b>{head}</b><br /><span className="soft">{small}</span>{owners.map((o) => <span className="owner" key={o}>{o}</span>)}</span></li>)}</ol>
+          <p className="soft" style={{ margin: "6px 0 0" }}>Owners and dates are the analyst&apos;s suggestions, for management to confirm.</p>
         </div>
+      </div>
+      <h2 style={{ marginTop: 30 }}>Jamuna&apos;s share of the problem, June to November</h2>
+      <div className="board three">
+        {SLICES.map(([key, title, unit]) => (
+          <div className="card" key={key}><h3>{title}</h3>
+            <Donut title={title} unit={unit} format={(v) => num(v)} rows={data.shares.map((r) => ({ name: r.unit_name, value: r[key], colour: colour[r.unit_name] }))} /></div>
+        ))}
       </div>
       <h2 style={{ marginTop: 30 }}>All units in {monthName(month)}</h2>
       <div className="board three">

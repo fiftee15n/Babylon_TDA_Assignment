@@ -1,6 +1,6 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from "recharts";
 
 export type Series = { key: string; label: string; colour: string; strong?: boolean };
 export type Point = { x: string } & Record<string, string | number>;
@@ -107,6 +107,27 @@ export function Gauge({ value, colour }: { value: number; colour: string }) {
       <path d={arc(value)} fill="none" stroke={colour} strokeWidth="15" />
       <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#1c2329" strokeWidth="2" />
     </svg>
+  );
+}
+
+export function Donut({ rows, format, title, unit }: { rows: UnitValue[]; format: (v: number) => string; title: string; unit: string }) {
+  const total = rows.reduce((sum, r) => sum + r.value, 0);
+  const share = (v: number) => `${Math.round((v / total) * 100)}%`;
+  return (
+    <figure className="donut" aria-label={`${title}: ${rows.map((r) => `${r.name} ${format(r.value)}`).join(", ")}`}>
+      <div className="ring">
+        <ResponsiveContainer width="100%" height={150}>
+          <PieChart>
+            <Pie data={rows} dataKey="value" nameKey="name" innerRadius={48} outerRadius={70} startAngle={90} endAngle={-270} stroke="#fff" strokeWidth={2} isAnimationActive={false}>
+              {rows.map((r) => <Cell key={r.name} fill={r.colour} />)}
+            </Pie>
+            <Tooltip contentStyle={box} formatter={(v, name) => [`${format(Number(v))} (${share(Number(v))})`, name]} />
+          </PieChart>
+        </ResponsiveContainer>
+        <div className="middle"><b>{format(total)}</b><span>{unit}</span></div>
+      </div>
+      <ul>{rows.map((r) => <li key={r.name}><i style={{ background: r.colour }} /><span>{r.name}</span><b>{share(r.value)}</b></li>)}</ul>
+    </figure>
   );
 }
 

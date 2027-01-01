@@ -44,6 +44,15 @@ def test_safety_and_targets_are_on_the_slides(slides):
     assert f"{K['jamuna_ot_per_present_day_jun']:.1f} hours a day" in actions
 
 
+def test_dashboard_shows_the_same_owners_and_dates(slides):
+    page = (c.ROOT / "dashboard/components/Dashboard.tsx").read_text(encoding="utf-8")
+    rows = [[cell.text for cell in row.cells] for sh in slides[-1].shapes if sh.has_table for row in sh.table.rows][1:]
+    jamuna = [r for r in rows if "Padma" not in r[0]]
+    assert len(jamuna) == 6
+    for action, owner, date, _ in jamuna:
+        assert f"{owner} · {date}" in page, action
+
+
 def test_nothing_runs_off_the_slide(slides):
     for s in slides:
         for sh in s.shapes:

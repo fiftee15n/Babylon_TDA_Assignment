@@ -2544,6 +2544,32 @@
    "output": 79.581313
   }
  ],
+ "shares": [
+  {
+   "unit_name": "Padma",
+   "short": 12685.0,
+   "leavers": 13,
+   "safety_incidents": 7.0
+  },
+  {
+   "unit_name": "Meghna",
+   "short": 9908.0,
+   "leavers": 18,
+   "safety_incidents": 9.0
+  },
+  {
+   "unit_name": "Jamuna",
+   "short": 76127.0,
+   "leavers": 49,
+   "safety_incidents": 27.0
+  },
+  {
+   "unit_name": "Karnaphuli",
+   "short": 10291.0,
+   "leavers": 12,
+   "safety_incidents": 6.0
+  }
+ ],
  "leavers": [
   {
    "month": "2026-06",

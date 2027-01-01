@@ -32,6 +32,7 @@ def dashboard_data(public, kpis):
     others = costs(others.merge(sums, on="month", validate="one_to_one"))
     others["long_week_share"] = others.long_weeks / others.person_weeks
     others["gap_per_day"] /= len(c.UNITS) - 1
+    shares = monthly.assign(short=monthly.planned_pcs - monthly.produced_pcs).groupby("unit_name")[["short", "leavers", "safety_incidents"]].sum()
     j = monthly[monthly.unit == "U3"].sort_values("month")
     index = pd.DataFrame(dict(month=j.month, payroll=j.net_pay_bdt / j.net_pay_bdt.iloc[0] * 100, output=j.produced_pcs / j.produced_pcs.iloc[0] * 100))
     notes = daily[(daily.unit == "U3") & daily.audit_remarks.str.contains("OT sheet|punch", case=False)]
@@ -44,6 +45,7 @@ def dashboard_data(public, kpis):
                 weekly=records(weekly[["week", "unit_name", *MEASURES]]),
                 others=records(others[["month", *MEASURES, *MONTHLY_MEASURES]]),
                 background=records(background(monthly)), workforce=records(public["workforce"]), jamunaIndex=records(index),
+                shares=records(shares.loc[list(c.UNITS.values())].reset_index()),
                 leavers=records(public["leavers"].query("unit == 'U3'")), remarks=records(notes), safetyRemarks=records(safety),
                 otGaps=records(public["ot_gap_by_employee"]), unmatchedIds=records(public["unmatched_ids"]),
                 qualityLog=records(public["data_quality_log"]), rowCounts=records(public["row_counts"]))
