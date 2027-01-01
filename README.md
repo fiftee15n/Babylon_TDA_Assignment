@@ -134,6 +134,7 @@ The [full list of fixes](cleaned_data/data_quality_log.csv) gives the reason for
 ## Assumptions
 
 - Attendance records show the hours people really worked.
+- Overtime is used as the company recorded it: time after 17:00, rounded down to the half hour. Everyone present counts as working a full 8-hour shift, because no one clocked in late or left before 17:00.
 - More than 8 hours of overtime in one day is a typing mistake.
 - Someone with no joining date joined just before their first day in attendance.
 - Turnover rate is the number of people who left ÷ the average of the starting and ending headcount.

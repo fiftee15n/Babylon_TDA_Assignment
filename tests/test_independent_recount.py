@@ -170,6 +170,16 @@ def test_safety_and_long_weeks(k, punches):
         assert sum(h > 60 for h in hours) / len(hours) == pytest.approx(k[f"jamuna_long_week_share_{tag}"])
 
 
+def test_business_rules_from_the_brief(k, punches):
+    assert not [d for _, d in punches if d.weekday() == 4], "Friday is the weekly holiday"
+    for name in ("net_pay", "ot_amount", "absent_deduction"):
+        assert k["reconciliation"][f"{name}_formula_errors"] == 0
+    for r in sheet("payroll_monthly.xlsx"):      # raw rows, before any cleaning
+        assert abs(r["absent_deduction"] - r["absent_days"] * r["basic_salary"] / 30) < 1
+    with open(ROOT / "data/attendance_daily.csv", encoding="utf-8") as f:      # standard shift: in by 08:00, out at 17:00 or later
+        assert all(r["in_time"].zfill(5) <= "08:00" and r["out_time"].zfill(5) >= "17:00" for r in csv.DictReader(f) if r["in_time"])
+
+
 def test_log_reasons_are_true(staff, punches):
     """The quality log says nobody marked Active has attendance after their exit date."""
     for (e, d) in punches:
