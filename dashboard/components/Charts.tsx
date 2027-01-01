@@ -22,39 +22,44 @@ export function niceTicks(min: number, max: number, label: (v: number) => string
   const first = Math.floor(min / step + 1e-9), last = Math.ceil(max / step - 1e-9);
   return Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toPrecision(10)));
 }
-const faded = (key: string, focus: string | null) => (focus && focus !== key ? 0.15 : 1);
+// Highlighting a unit is done in CSS: the page sets data-focus on a parent, and every shape carries its unit's class.
+// The charts are not redrawn, so the change is a smooth fade.
+const unitClass = (key: string) => `u u-${key}`;
+const chosen = () => document.querySelector("[data-focus]")?.getAttribute("data-focus");
 const axis = (ticks: number[]) => ({ ticks, domain: [ticks[0], ticks[ticks.length - 1]] as [number, number] });
 
-export function Legend({ series, focus = null }: { series: Series[]; focus?: string | null }) {
+export function Legend({ series }: { series: Series[] }) {
   return (
     <ul className="legend">
-      {series.map((s) => <li key={s.key} style={{ opacity: focus && focus !== s.key ? 0.4 : 1, fontWeight: focus === s.key ? 650 : undefined }}><i style={{ background: s.colour }} />{s.label}</li>)}
+      {series.map((s) => <li key={s.key} className={unitClass(s.key)}><i style={{ background: s.colour }} />{s.label}</li>)}
     </ul>
   );
 }
 
-export function Lines({ points, series, format, height = 300, fromZero = false, plan = false, focus = null, title, axisFormat = format }: {
-  points: Point[]; series: Series[]; format: (v: number) => string; height?: number; fromZero?: boolean; plan?: boolean; focus?: string | null; title: string; axisFormat?: (v: number) => string;
+export function Lines({ points, series, format, height = 300, fromZero = false, plan = false, highlight = false, title, axisFormat = format }: {
+  points: Point[]; series: Series[]; format: (v: number) => string; height?: number; fromZero?: boolean; plan?: boolean; highlight?: boolean; title: string; axisFormat?: (v: number) => string;
 }) {
   const values = points.flatMap((p) => series.map((s) => Number(p[s.key])));
   const ticks = niceTicks(fromZero ? 0 : Math.min(...values), Math.max(...values, plan ? 1 : -Infinity), axisFormat);
-  const top = series.find((s) => s.key === focus);      // the chosen unit is drawn again last, so no other line covers it
   return (
     <figure aria-label={title}>
-      <Legend series={series} focus={focus} />
+      <Legend series={series} />
       <ResponsiveContainer width="100%" height={height}>
         <LineChart data={points} margin={{ top: 12, right: 16, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke="#e9edf0" />
           <XAxis dataKey="x" tick={tick} tickLine={false} axisLine={{ stroke: "#cfd6dc" }} minTickGap={18} padding={{ left: 10, right: 10 }} />
           <YAxis tick={tick} tickLine={false} axisLine={false} tickFormatter={axisFormat} width={48} {...axis(ticks)} />
-          <Tooltip contentStyle={box} formatter={(v, name) => [format(Number(v)), name]} itemSorter={(item) => (item.dataKey === focus ? -Infinity : -Number(item.value))} />
+          <Tooltip contentStyle={box} formatter={(v, name) => [format(Number(v)), name]} itemSorter={(item) => (item.dataKey === chosen() ? -Infinity : -Number(item.value))} />
           {plan && <ReferenceLine y={1} stroke="#7d8890" label={{ value: "Plan", position: "insideBottomLeft", fontSize: 12, fill: "#56616a" }} />}
           {series.map((s) => (
-            <Line key={s.key} dataKey={s.key} name={s.label} stroke={s.colour} strokeWidth={s.strong && !focus ? 3 : 2} pathLength={1} strokeOpacity={faded(s.key, focus)}
-              dot={points.length > 10 ? false : { r: 3.5, fill: s.colour, strokeWidth: 0, fillOpacity: faded(s.key, focus) }} activeDot={{ r: 5, fillOpacity: faded(s.key, focus) }} isAnimationActive={false} />
+            <Line key={s.key} className={unitClass(s.key)} dataKey={s.key} name={s.label} stroke={s.colour} strokeWidth={s.strong ? 3 : 2} pathLength={1}
+              dot={points.length > 10 ? false : { r: 3.5, fill: s.colour, strokeWidth: 0, className: unitClass(s.key) }} activeDot={{ r: 5, className: unitClass(s.key) }} isAnimationActive={false} />
           ))}
-          {top && <Line className="on-top" dataKey={top.key} name={top.label} stroke={top.colour} strokeWidth={4} tooltipType="none"
-            dot={points.length > 10 ? false : { r: 4.5, fill: top.colour, stroke: "#fff", strokeWidth: 1.5 }} activeDot={{ r: 6 }} isAnimationActive={false} />}
+          {/* a second, bolder copy of each line, hidden until its unit is chosen, so no other line covers it */}
+          {highlight && series.map((s) => (
+            <Line key={`front ${s.key}`} className={`front front-${s.key}`} dataKey={s.key} name={s.label} stroke={s.colour} strokeWidth={4} tooltipType="none"
+              dot={{ className: `front front-${s.key}`, r: 4.5, fill: s.colour, stroke: "#fff", strokeWidth: 1.5 }} activeDot={false} isAnimationActive={false} />
+          ))}
         </LineChart>
       </ResponsiveContainer>
     </figure>
@@ -137,8 +142,8 @@ export function Donut({ rows, format, title, unit }: { rows: UnitValue[]; format
 export type UnitValue = { name: string; value: number; colour: string };
 
 /** One small bar per unit. The optional line marks the "Act now" limit. */
-export function UnitBars({ rows, format, title, focus, limit }: {
-  rows: UnitValue[]; format: (v: number) => string; title: string; focus: string | null; limit?: number;
+export function UnitBars({ rows, format, title, limit }: {
+  rows: UnitValue[]; format: (v: number) => string; title: string; limit?: number;
 }) {
   // Drawn directly rather than with Recharts, which hides the label of a zero value
   const low = Math.min(0, ...rows.map((r) => r.value));
@@ -147,7 +152,7 @@ export function UnitBars({ rows, format, title, focus, limit }: {
   return (
     <figure className="ubars" aria-label={`${title}: ${rows.map((r) => `${r.name} ${format(r.value)}`).join(", ")}`}>
       {rows.map((r) => (
-        <div key={r.name} className="ubar" style={{ opacity: focus && focus !== r.name ? 0.25 : 1 }} data-dim={Boolean(focus && focus !== r.name)}>
+        <div key={r.name} className={`ubar ${unitClass(r.name)}`}>
           <span>{r.name}</span>
           <div className="track">
             <i style={{ left: at(Math.min(0, r.value)), width: `${(Math.abs(r.value) / span) * 100}%`, background: r.colour }} />
@@ -160,8 +165,8 @@ export function UnitBars({ rows, format, title, focus, limit }: {
   );
 }
 
-export function PlanBars({ rows, format, title, focus }: {
-  rows: { name: string; planned: number; produced: number; colour: string }[]; format: (v: number) => string; title: string; focus: string | null;
+export function PlanBars({ rows, format, title }: {
+  rows: { name: string; planned: number; produced: number; colour: string }[]; format: (v: number) => string; title: string;
 }) {
   const ticks = niceTicks(0, Math.max(...rows.flatMap((r) => [r.planned, r.produced])));
   const month = rows.map((r) => r.produced).join();      // new bars, and so a new animation, when the month changes
@@ -176,7 +181,7 @@ export function PlanBars({ rows, format, title, focus }: {
           <Tooltip contentStyle={box} cursor={{ fill: "#f4f6f8" }} formatter={(v, name) => [`${format(Number(v))} pieces`, name]} />
           <Bar key={`planned ${month}`} dataKey="planned" name="Planned" fill="#d3dae0" isAnimationActive={false} />
           <Bar key={`produced ${month}`} dataKey="produced" name="Produced" isAnimationActive={false}>
-            {rows.map((r) => <Cell key={r.name} fill={r.colour} fillOpacity={faded(r.name, focus)} />)}
+            {rows.map((r) => <Cell key={r.name} fill={r.colour} className={unitClass(r.name)} />)}
           </Bar>
         </BarChart>
       </ResponsiveContainer>
@@ -186,13 +191,13 @@ export function PlanBars({ rows, format, title, focus }: {
 
 export type Dot = { x: number; y: number; label: string };
 
-export function Dots({ groups, xName, yName, xFormat, yFormat, title, focus }: {
-  groups: (Series & { dots: Dot[] })[]; xName: string; yName: string; xFormat: (v: number) => string; yFormat: (v: number) => string; title: string; focus: string | null;
+export function Dots({ groups, xName, yName, xFormat, yFormat, title }: {
+  groups: (Series & { dots: Dot[] })[]; xName: string; yName: string; xFormat: (v: number) => string; yFormat: (v: number) => string; title: string;
 }) {
-  const all = groups.flatMap((g) => g.dots), top = groups.find((g) => g.key === focus);
+  const all = groups.flatMap((g) => g.dots);
   return (
     <figure aria-label={title}>
-      <Legend series={groups} focus={focus} />
+      <Legend series={groups} />
       <ResponsiveContainer width="100%" height={250}>
         <ScatterChart margin={{ top: 12, right: 16, bottom: 18, left: 0 }}>
           <CartesianGrid stroke="#e9edf0" />
@@ -203,8 +208,8 @@ export function Dots({ groups, xName, yName, xFormat, yFormat, title, focus }: {
             const d = payload?.[0]?.payload as Dot | undefined;
             return active && d ? <div className="tip"><b>{d.label}</b><br />{xName}: {xFormat(d.x)}<br />{yName}: {yFormat(d.y)}</div> : null;
           }} />
-          {groups.map((g) => <Scatter key={g.key} name={g.label} data={g.dots} fill={g.colour} fillOpacity={faded(g.key, focus)} stroke="#fff" strokeWidth={1.5} isAnimationActive={false} />)}
-          {top && <Scatter className="on-top" name={top.label} data={top.dots} fill={top.colour} stroke="#fff" strokeWidth={1.5} isAnimationActive={false} />}
+          {groups.map((g) => <Scatter key={g.key} className={unitClass(g.key)} name={g.label} data={g.dots} fill={g.colour} stroke="#fff" strokeWidth={1.5} isAnimationActive={false} />)}
+          {groups.map((g) => <Scatter key={`front ${g.key}`} className={`front front-${g.key}`} name={g.label} data={g.dots} fill={g.colour} stroke="#fff" strokeWidth={1.5} tooltipType="none" isAnimationActive={false} />)}
         </ScatterChart>
       </ResponsiveContainer>
     </figure>

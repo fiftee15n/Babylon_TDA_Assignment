@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { Donut, Dots, Gauge, Lines, PlanBars, RankedBars, StackedBars, UnitBars, type Point, type Series } from "./Charts";
 import { colour, data, dayName, k, measures, monthly, monthName, monthOnly, num, others, pct, weekly, type AnyMeasure, type Measure, type MonthRow } from "@/lib/data";
 
@@ -85,12 +85,38 @@ const PANEL: { measure: AnyMeasure; title: string; format: (v: number) => string
 
 const SLICES = [["short", "Pieces short of plan", "pieces"], ["leavers", "People who left", "people"], ["safety_incidents", "Safety incidents", "incidents"]] as const;
 
+// Kept apart and memoised, so clicking a unit or a month does not redraw charts that have not changed
+const Trend = memo(function Trend() {
+  return <Lines title="Output vs plan by unit and month" points={monthPoints("output_vs_plan")} series={toSeries(data.units)} format={(v) => pct(v, 1)} axisFormat={(v) => pct(v)} plan highlight height={400} />;
+});
+const MonthBars = memo(function MonthBars({ month }: { month: string }) {
+  return (
+          <PlanBars title="Planned and produced pieces" format={(v) => num(v)}
+            rows={data.background.filter((r) => r.month === month).map((r) => ({ name: r.unit_name, planned: r.planned_pcs, produced: r.produced_pcs, colour: colour[r.unit_name] }))} />
+  );
+});
+const OutputAndPayroll = memo(function OutputAndPayroll() {
+  return (
+          <Lines title="Jamuna payroll and output, June = 100" height={250} format={(v) => num(v)}
+            series={[{ key: "output", label: "Output", colour: colour.Jamuna, strong: true }, { key: "payroll", label: "Payroll", colour: "#5f6b75" }]}
+            points={data.jamunaIndex.map((r) => ({ x: monthName(r.month, "short"), payroll: r.payroll, output: r.output }))} />
+  );
+});
+const OvertimeAndRework = memo(function OvertimeAndRework() {
+  return (
+          <Dots title="Overtime against rework, one dot per unit and month" xName="Overtime hours per person per day" yName="Rework rate" xFormat={(v) => num(v, 1)} yFormat={(v) => pct(v, 1)}
+            groups={toSeries(data.units).map((s) => ({ ...s, dots: monthly.filter((r) => r.unit_name === s.key).map((r) => ({ x: r.ot_per_present_day, y: r.rework_rate, label: `${s.label}, ${monthName(r.month)}` })) }))} />
+  );
+});
+const QuestionedPay = memo(function QuestionedPay() {
+  return <StackedBars title="Questioned pay at Jamuna by month" series={PAY_SERIES} format={bdt} height={250} points={payPoints()} />;
+});
+
 function Overview() {
   const [month, setMonth] = useState(data.months[data.months.length - 1]);
   const [focus, setFocus] = useState<string | null>(null);
   const { act, watch } = data.limits;
   const now = monthly.filter((r) => r.month === month);
-  const pieces = data.background.filter((r) => r.month === month);
   // Owners and dates are the same as on the last slide; tests/test_deck.py checks this
   const actions: [string, string, string, string[]][] = [
     [`0 → ${k.jamuna_safety_incidents_nov}`, "Check safety and working hours at Jamuna", `Incidents a month, June to November. ${pct(k.jamuna_long_week_share_nov)} of working weeks were over 60 hours in November`, ["Compliance, Jamuna manager · 15 January"]],
@@ -100,7 +126,7 @@ function Overview() {
     ["Monthly", "Match HR, attendance and payroll", "Before salaries are released", ["Payroll · January pay"]],
   ];
   return (
-    <>
+    <div data-focus={focus ?? undefined}>
       <div className="controls"><Choice label="Month" options={data.months} value={month} onChange={setMonth} show={(m) => monthName(m, "short")} />
         <p className="soft" style={{ margin: 0 }}>{focus ? `Showing ${focus}. Click it again to show all units.` : "Click a unit to highlight it in the charts."}</p></div>
       <div className="grid4">{now.map((r) => <UnitCard key={r.unit_name} row={r} focus={focus} onFocus={(u) => setFocus(focus === u ? null : u)} />)}</div>
@@ -111,7 +137,7 @@ function Overview() {
       <div className="board two">
         <div className="card">
           <h2>Jamuna has fallen further behind plan every month since July</h2>
-          <Lines title="Output vs plan by unit and month" points={monthPoints("output_vs_plan")} series={toSeries(data.units)} format={(v) => pct(v, 1)} axisFormat={(v) => pct(v)} plan focus={focus} height={400} />
+          <Trend />
         </div>
         <div className="card">
           <h2>Where to act first</h2>
@@ -130,29 +156,25 @@ function Overview() {
       <div className="board three">
         {PANEL.map((p) => (
           <div className="card" key={p.measure} data-testid={`bars-${p.measure}`}><h3>{p.title}</h3>
-            <UnitBars title={p.title} format={p.format} limit={p.limit} focus={focus} rows={now.map((r) => ({ name: r.unit_name, value: r[p.measure], colour: colour[r.unit_name] }))} />
+            <UnitBars title={p.title} format={p.format} limit={p.limit} rows={now.map((r) => ({ name: r.unit_name, value: r[p.measure], colour: colour[r.unit_name] }))} />
           </div>
         ))}
       </div>
       <p className="soft" style={{ marginTop: 10, maxWidth: "none" }}>The black line on rework and absence marks the &quot;Act now&quot; limit. A production gap below zero means the unit was ahead of plan.</p>
       <div className="board two even">
         <div className="card"><h2>Planned and produced pieces in {monthName(month)}</h2>
-          <PlanBars title="Planned and produced pieces" focus={focus} format={(v) => num(v)}
-            rows={pieces.map((r) => ({ name: r.unit_name, planned: r.planned_pcs, produced: r.produced_pcs, colour: colour[r.unit_name] }))} /></div>
+          <MonthBars month={month} /></div>
         <div className="card"><h2>Jamuna&apos;s output fell, but its payroll did not</h2>
-          <Lines title="Jamuna payroll and output, June = 100" height={250} format={(v) => num(v)}
-            series={[{ key: "output", label: "Output", colour: colour.Jamuna, strong: true }, { key: "payroll", label: "Payroll", colour: "#5f6b75" }]}
-            points={data.jamunaIndex.map((r) => ({ x: monthName(r.month, "short"), payroll: r.payroll, output: r.output }))} />
+          <OutputAndPayroll />
           <p className="soft" style={{ margin: "6px 0 0" }}>June = 100. Payroll includes the questioned pay.</p></div>
         <div className="card"><h2>Overtime and rework rose together at Jamuna</h2>
-          <Dots title="Overtime against rework, one dot per unit and month" focus={focus} xName="Overtime hours per person per day" yName="Rework rate" xFormat={(v) => num(v, 1)} yFormat={(v) => pct(v, 1)}
-            groups={toSeries(data.units).map((s) => ({ ...s, dots: monthly.filter((r) => r.unit_name === s.key).map((r) => ({ x: r.ot_per_present_day, y: r.rework_rate, label: `${s.label}, ${monthName(r.month)}` })) }))} />
+          <OvertimeAndRework />
           <p className="soft" style={{ margin: "6px 0 0" }}>One dot per unit per month. This shows a pattern, not proof of cause.</p></div>
         <div className="card"><h2>Questioned pay at Jamuna began in August</h2>
-          <StackedBars title="Questioned pay at Jamuna by month" series={PAY_SERIES} format={bdt} height={250} points={payPoints()} />
+          <QuestionedPay />
           <p className="soft" style={{ margin: "6px 0 0" }}>BDT by month. Unverified, not proven wrong.</p></div>
       </div>
-    </>
+    </div>
   );
 }
 

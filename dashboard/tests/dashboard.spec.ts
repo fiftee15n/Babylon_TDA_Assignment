@@ -70,12 +70,16 @@ test("every bar chart shows the pipeline's value for each unit", async ({ page }
 
 test("clicking a unit highlights it and clicking again clears it", async ({ page }) => {
   const card = page.getByTestId("card-Meghna");
-  const dim = page.getByTestId("bars-rework_rate").locator('[data-dim="true"]');
+  const bars = page.getByTestId("bars-rework_rate").locator(".ubar");
+  const opacity = () => bars.evaluateAll((all) => all.map((b) => getComputedStyle(b).opacity));
   await card.click();
   await expect(card).toHaveAttribute("aria-pressed", "true");
-  await expect(dim).toHaveCount(3);
+  await expect.poll(opacity).toEqual(["0.25", "1", "0.25", "0.25"]);
+  // names, badges and figures on the cards never fade
+  const faint = await page.locator(".unit, .unit *").evaluateAll((all) => all.filter((e) => getComputedStyle(e).opacity !== "1").length);
+  expect(faint).toBe(0);
   await card.click();
-  await expect(dim).toHaveCount(0);
+  await expect.poll(opacity).toEqual(["1", "1", "1", "1"]);
 });
 
 test("safety section shows the log remarks and both totals", async ({ page }) => {
@@ -167,20 +171,28 @@ test("nothing moves when the device asks for less motion", async ({ page }) => {
   expect(m.names).toEqual([]);
 });
 
-test("the chosen unit is drawn on top and the others fade", async ({ page }) => {
-  const lines = page.getByRole("figure", { name: "Output vs plan by unit and month" }).locator(".recharts-line-curve");
-  await expect(lines).toHaveCount(4);
-  const colours = await lines.evaluateAll((all) => all.map((l) => l.getAttribute("stroke")));      // same order as data.units
-  for (const [i, unit] of data.units.entries()) {
-    await page.getByTestId(`card-${unit}`).click();
-    await expect(lines).toHaveCount(5);
-    await expect(lines.last()).toHaveAttribute("stroke", colours[i]!);
-    await expect(lines.last()).toHaveAttribute("stroke-width", "4");
-    const faint = await lines.evaluateAll((all) => all.filter((l) => Number(l.getAttribute("stroke-opacity") ?? 1) < 0.2).length);
-    expect(faint).toBe(3);
-  }
-  await page.getByTestId(`card-${data.units.at(-1)}`).click();
-  await expect(lines).toHaveCount(4);
+test("the chosen unit comes to the front and no chart is redrawn", async ({ page }) => {
+  const figure = page.getByRole("figure", { name: "Output vs plan by unit and month" });
+  await expect(figure.locator(".recharts-line.front")).toHaveCount(4);
+  const shown = (kind: string) => figure.locator(`.recharts-line.${kind}`).evaluateAll((all) => all.map((l) => Number(getComputedStyle(l).opacity)));
+  await expect(page.locator("main")).not.toHaveAttribute("data-hold", "");
+  await page.waitForTimeout(1300);
+  await page.evaluate(() => document.querySelectorAll(".recharts-line-curve, .recharts-symbols").forEach((e) => e.setAttribute("data-original", "")));
+  const m = await motion(page, async () => {
+    for (const unit of data.units) {
+      await page.getByTestId(`card-${unit}`).click();
+      await expect.poll(() => shown("front")).toEqual(data.units.map((u) => (u === unit ? 1 : 0)));
+      await expect.poll(() => shown("u")).toEqual(data.units.map((u) => (u === unit ? 1 : 0.15)));
+      // the dots are drawn in a layer of their own, so check them too
+      const bright = () => figure.locator(".recharts-line-dot").evaluateAll((all) => all.filter((d) => getComputedStyle(d).opacity === "1").map((d) => d.getAttribute("class")!));
+      await expect.poll(async () => (await bright()).length).toBe(12);      // six months, the normal dot and the bold one
+      expect((await bright()).every((c) => c.includes(`-${unit}`))).toBe(true);
+    }
+    await page.getByTestId(`card-${data.units.at(-1)}`).click();
+    await expect.poll(() => shown("u")).toEqual([1, 1, 1, 1]);
+  });
+  expect(m.names.filter((n) => ["draw", "appear", "grow-up"].includes(n))).toEqual([]);      // fades only, nothing is drawn again
+  await expect(page.locator(".recharts-line-curve:not([data-original]), .recharts-symbols:not([data-original])")).toHaveCount(0);
 });
 
 test("background numbers change with the period and are all explained", async ({ page }) => {
