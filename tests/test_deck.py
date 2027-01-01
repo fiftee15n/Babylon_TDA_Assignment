@@ -24,9 +24,9 @@ def words(slide):
     return " ".join(out)
 
 
-def test_length_and_notes(slides):
+def test_length(slides):
     assert 6 <= len(slides) <= 8
-    assert all(len(s.notes_slide.notes_text_frame.text) > 100 for s in slides)
+    assert not any(s.has_notes_slide for s in slides)
 
 
 def test_numbers_match_the_pipeline(slides):

@@ -25,7 +25,7 @@ Prepared by **Jahangir Alam Tamal**, Trainee Data Analyst
 | **Dashboard source** | Website code (Next.js and TypeScript) | [dashboard](dashboard) |
 | **Cleaned data** | The exact file the dashboard reads | [dashboard.json](dashboard/data/dashboard.json) |
 | | The same results as tables | [Monthly](cleaned_data/unit_monthly.csv), [daily](cleaned_data/unit_daily.csv) and [all files](cleaned_data) |
-| **Presentation** | 8 slides with speaker notes | [PowerPoint](slides/Unit_Performance_Review.pptx) or [PDF](slides/Unit_Performance_Review.pdf) |
+| **Presentation** | 8 slides | [PowerPoint](slides/Unit_Performance_Review.pptx) or [PDF](slides/Unit_Performance_Review.pdf) |
 
 All the data work is in Python. No notebooks, SQL, Power Query or Power BI files were used, so there are none to include.
 
