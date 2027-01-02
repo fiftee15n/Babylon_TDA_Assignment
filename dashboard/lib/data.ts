@@ -21,7 +21,9 @@ export const others = raw.others as (MonthValues & { month: string })[];
 export const k = raw.kpis;
 
 // Colour follows the unit everywhere, so Jamuna is always red
-export const colour: Record<string, string> = { Padma: "#c98500", Meghna: "#257de0", Jamuna: "#d0393a", Karnaphuli: "#a3adb5" };
+export const colour: Record<string, string> = { Padma: "#c98500", Meghna: "#257de0", Jamuna: "#d0393a", Karnaphuli: "#6b4aa8" };
+// Grey is never a unit: it means a plan, an average or a total of other units
+export const GREY = "#a3adb5";
 
 export const pct = (v: number, digits = 0) => `${(v * 100).toFixed(digits)}%`;
 export const num = (v: number, digits = 0) =>

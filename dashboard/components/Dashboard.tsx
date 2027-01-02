@@ -2,13 +2,14 @@
 
 import { memo, useEffect, useState } from "react";
 import { Donut, Dots, Gauge, Lines, PlanBars, RankedBars, StackedBars, UnitBars, type Point, type Series } from "./Charts";
-import { colour, data, dayName, k, measures, monthly, monthName, monthOnly, num, others, pct, weekly, type AnyMeasure, type Measure, type MonthRow } from "@/lib/data";
+import { colour, GREY, data, dayName, k, measures, monthly, monthName, monthOnly, num, others, pct, weekly, type AnyMeasure, type Measure, type MonthRow } from "@/lib/data";
 
 const TABS = ["Overview", "Compare units", "Inside Jamuna", "Pay checks", "Background numbers", "Data and method"] as const;
 type Tab = (typeof TABS)[number];
 const BADGE = { "Act now": ["act", "●"], Watch: ["watch", "▲"], Stable: ["stable", "✓"] } as const;
 const million = (v: number) => `BDT ${(v / 1e6).toFixed(2)} million`;
 const bdt = (v: number) => `BDT ${num(v)}`;
+const LATEST = `Based on ${monthName(data.months[data.months.length - 1])} 2026`;      // the headline and the actions do not follow the month buttons
 const jamuna = monthly.filter((r) => r.unit_name === "Jamuna");
 
 const PAY_SERIES: Series[] = [{ key: "unmatched", label: "IDs not in HR or attendance", colour: "#8f1d1d" }, { key: "overtime", label: "Overtime above attendance records", colour: "#ee8a7d" }];
@@ -112,20 +113,48 @@ const QuestionedPay = memo(function QuestionedPay() {
   return <StackedBars title="Questioned pay at Jamuna by month" series={PAY_SERIES} format={bdt} height={250} points={payPoints()} />;
 });
 
+type Action = { figure: string; unit: string; head: string; why: string; owners: string[] };
+
+function ActionList({ items, start = 1 }: { items: Action[]; start?: number }) {
+  return (
+    <ol className="actions" start={start}>
+      {items.map((a) => (
+        <li key={a.head}>
+          <span className="figure"><b>{a.figure}</b>{a.unit}</span>
+          <div><b>{a.head}</b>
+            <p>{a.why.split("*").map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part))}</p>
+            {a.owners.map((o) => { const [who, due] = o.split(" · "); return <span className="owner" key={o}>{who} · <time>{due}</time></span>; })}
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function Overview() {
   const [month, setMonth] = useState(data.months[data.months.length - 1]);
   const [focus, setFocus] = useState<string | null>(null);
+  const [more, setMore] = useState<boolean | null>(null);      // null until the button is first used
   const { act, watch } = data.limits;
   const now = monthly.filter((r) => r.month === month);
   // Owners and dates are the same as on the last slide; tests/test_deck.py checks this
-  const actions: [string, string, string, string[]][] = [
-    [`0 → ${k.jamuna_safety_incidents_nov}`, "Check safety and working hours at Jamuna", `Incidents a month, June to November. ${pct(k.jamuna_long_week_share_nov)} of working weeks were over 60 hours in November`, ["Compliance, Jamuna manager · 15 January"]],
-    [`${k.unmatched_ids} + ${k.unsupported_ot_employees}`, "Verify the questioned pay", `${k.unmatched_ids} unknown IDs paid in cash, ${k.unsupported_ot_employees} employees with extra overtime`, ["IDs: Internal Audit, HR · Next pay run", "Overtime: Internal Audit, Payroll · 31 January"]],
-    [`${k.jamuna_sewing_start} → ${k.jamuna_sewing_end}`, "Rebuild Jamuna's Sewing team", "People in Sewing, June to November", ["HR, Jamuna manager · 31 March"]],
-    [`${num(k.jamuna_temporary_plan_per_day)} a day`, "Set a temporary plan for Jamuna", `What the team makes now. Raise it as people join, and keep reporting against ${num(k.jamuna_plan_per_day)}`, ["Senior management · 31 January"]],
-    [`${num(k.jamuna_ot_per_present_day_jun, 1)} → ${num(k.jamuna_ot_per_present_day_nov, 1)} h`, "Bring overtime down in steps", "Overtime per person per day, with no extra output", ["Jamuna manager · 31 March"]],
-    ["Monthly", "Match HR, attendance and payroll", "Before salaries are released", ["Payroll · January pay"]],
-    [pct(k.padma_output_nov, 1), "Find out why Padma's output slips", `Share of plan, down every month from ${pct(k.padma_output_jun, 1)} in June`, ["Padma manager · 31 January"]],
+  // Words between *stars* are highlighted
+  const actions: Action[] = [
+    { figure: `0 → ${k.jamuna_safety_incidents_nov}`, unit: "incidents a month", head: "Check safety and working hours at Jamuna",
+      why: `Up from June to November. *${pct(k.jamuna_long_week_share_nov)}* of November's working weeks were over 60 hours`, owners: ["Compliance, Jamuna manager · 15 January"] },
+    { figure: `BDT ${(k.questioned_pay_bdt / 1e6).toFixed(2)}M`, unit: "pay to verify", head: "Verify the questioned pay at Jamuna",
+      why: `*${k.unmatched_ids} unknown IDs* paid in cash, *${k.unsupported_ot_employees} employees* with extra overtime`, owners: ["IDs: Internal Audit, HR · Next pay run", "Overtime: Internal Audit, Payroll · 31 January"] },
+    { figure: `${k.jamuna_sewing_start} → ${k.jamuna_sewing_end}`, unit: "people in Sewing", head: "Rebuild Jamuna's Sewing team",
+      why: `*${k.jamuna_sewing_start - k.jamuna_sewing_end} fewer people* in November than in June`, owners: ["HR, Jamuna manager · 31 March"] },
+  ];
+  const next: Action[] = [
+    { figure: num(k.jamuna_temporary_plan_per_day), unit: "pieces a day", head: "Set a temporary plan for Jamuna",
+      why: `What the team makes now. Raise it as people join, and keep reporting against *${num(k.jamuna_plan_per_day)}*`, owners: ["Senior management · 31 January"] },
+    { figure: `${num(k.jamuna_ot_per_present_day_nov, 1)} → ${num(k.jamuna_ot_per_present_day_jun, 1)}`, unit: "target hours a day", head: "Bring Jamuna's overtime down in steps",
+      why: "Back to *June's level* as people join", owners: ["Jamuna manager · 31 March"] },
+    { figure: "Every", unit: "pay run", head: "Match HR, attendance and payroll", why: "Before *salaries are released*", owners: ["Payroll · January pay"] },
+    { figure: pct(k.padma_output_nov, 1), unit: "of plan", head: "Find out why Padma's output slips",
+      why: `Down every month from *${pct(k.padma_output_jun, 1)}* in June`, owners: ["Padma manager · 31 January"] },
   ];
   return (
     <div data-focus={focus ?? undefined}>
@@ -139,11 +168,19 @@ function Overview() {
       <div className="board two">
         <div className="card">
           <h2>Jamuna has fallen further behind plan every month since July</h2>
-          <div className="fill"><Trend /></div>
+          {/* this chart stretches with the list beside it, so it must not draw itself again */}
+          <div className="fill" data-still={more === null ? undefined : ""}><Trend /></div>
         </div>
         <div className="card">
-          <h2>Where to act first</h2>
-          <ol className="actions">{actions.map(([big, head, small, owners]) => <li key={head}><b className="figure">{big}</b><span><b>{head}</b><br /><span className="soft">{small}</span>{owners.map((o) => <span className="owner" key={o}>{o}</span>)}</span></li>)}</ol>
+          <h2>Where to act first <span className="asof">{LATEST}</span></h2>
+          <ActionList items={actions} />
+          <div id="next-actions" className="nextbox" hidden={!more}>
+            <h3>Next</h3>
+            <ActionList items={next} start={actions.length + 1} />
+          </div>
+          <button type="button" className="more" aria-expanded={!!more} aria-controls="next-actions" onClick={() => setMore(!more)}>
+            {more ? "View less" : `View ${next.length} more actions`}<i aria-hidden="true" />
+          </button>
           <p className="soft" style={{ margin: "6px 0 0" }}>Owners and dates are the analyst&apos;s suggestions, for management to confirm.</p>
         </div>
       </div>
@@ -228,7 +265,7 @@ function InsideJamuna() {
   data.leavers.forEach((r) => totals.set(r[field[by]], (totals.get(r[field[by]]) ?? 0) + r.leavers));
   const rows = [...totals].sort(by === "Month" ? (a, b) => a[0].localeCompare(b[0]) : (a, b) => b[1] - a[1])
     .map(([name, value]) => ({ name: by === "Month" ? monthName(name) : name, value }));
-  const pair: Series[] = [{ key: "jamuna", label: "Jamuna", colour: colour.Jamuna, strong: true }, { key: "others", label: "Average of other units", colour: colour.Karnaphuli }];
+  const pair: Series[] = [{ key: "jamuna", label: "Jamuna", colour: colour.Jamuna, strong: true }, { key: "others", label: "Average of other units", colour: GREY }];
   const left = k.leavers_by_unit;
   return (
     <>
@@ -413,7 +450,7 @@ export default function Dashboard() {
     let timer = 0, idle = 0;
     const start = () => { timer = requestAnimationFrame(() => main.removeAttribute("data-hold")); };
     const frame = requestAnimationFrame(() => {
-      if ("requestIdleCallback" in window) idle = requestIdleCallback(start, { timeout: 1500 });
+      if ("requestIdleCallback" in window) idle = requestIdleCallback(start, { timeout: 400 });
       else start();
     });
     return () => { cancelAnimationFrame(frame); cancelAnimationFrame(timer); if (idle) cancelIdleCallback(idle); };
@@ -440,6 +477,7 @@ export default function Dashboard() {
   return (
     <main data-hold="">
       <h1>Jamuna needs action now. Padma needs watching.</h1>
+      <p className="asof">{LATEST}</p>
       <p>June to November 2026. Jamuna&apos;s output fell from <b>{pct(k.jamuna_output_vs_plan_jun, 1)}</b> to <b>{pct(k.jamuna_output_vs_plan_nov, 1)}</b> of plan, it had <b>{k.safety_by_unit.U3} safety incidents</b>, and <b>{million(k.questioned_pay_bdt)}</b> of its pay does not match HR or attendance records. Padma&apos;s output has slipped every month, from {pct(k.padma_output_jun, 1)} to {pct(k.padma_output_nov, 1)}. Meghna and Karnaphuli are broadly stable.</p>
       <div className="tabs" role="tablist" aria-label="Sections" onKeyDown={move}>
         {TABS.map((t) => <button key={t} id={`tab-${t}`} type="button" role="tab" aria-selected={t === tab} aria-controls="panel" tabIndex={t === tab ? 0 : -1} onClick={() => setTab(t)}>{t}</button>)}

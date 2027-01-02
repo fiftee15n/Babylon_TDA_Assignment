@@ -117,11 +117,51 @@ test("the pay case tables need no sideways scrolling", async ({ page }) => {
   }
 });
 
-test("every first action has an owner and a date", async ({ page }) => {
+test("three first actions, and the button shows four next ones, each with an owner and a date", async ({ page }) => {
   await open(page, "Overview");
-  const actions = page.locator(".actions li");
-  await expect(actions).toHaveCount(7);
-  for (const item of await actions.all()) await expect(item.locator(".owner").first()).toContainText(" · ");
+  await expect(page.locator(".actions li:visible")).toHaveCount(3);
+  const next = page.locator(".nextbox li");
+  await expect(next).toHaveCount(4);
+  await expect(next.first()).toBeHidden();
+  await page.locator(".fill").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(900);
+  const m = await motion(page, async () => {
+    await page.getByRole("button", { name: "View 4 more actions" }).click();
+    await expect(next.last()).toBeVisible();
+    if (page.viewportSize()!.width > 900) {      // the chart stretches with the list, leaving no empty space under it
+      const [card, chart] = await page.locator(".card:has(> .fill), .fill").evaluateAll((all) => all.map((e) => e.getBoundingClientRect().bottom));
+      expect(card - chart).toBeLessThan(20);
+    }
+    await page.waitForTimeout(300);
+    await page.getByRole("button", { name: "View less" }).click();
+    await expect(next.first()).toBeHidden();
+  });
+  expect(m.names.filter((n) => ["draw", "appear"].includes(n))).toEqual([]);      // the chart only changes height
+  await page.getByRole("button", { name: "View 4 more actions" }).click();
+  for (const item of await page.locator(".actions li").all()) {
+    await expect(item.locator(".owner").first()).toHaveText(/^[A-Z].+ \S+/);
+    await expect(item.locator("time").first()).toHaveText(/January|March|Next pay run/);
+    expect(await item.locator("mark").count()).toBeGreaterThan(0);      // the key words stand out
+    expect(await item.innerText()).not.toContain("*");
+  }
+});
+
+test("the headline and the actions say which month they are based on, whatever month is chosen", async ({ page }) => {
+  await page.getByRole("group", { name: "Month" }).getByRole("button", { name: "Oct" }).click();
+  await expect(page.locator("h1 + .asof")).toHaveText("Based on November 2026");
+  await expect(page.getByRole("heading", { name: "Where to act first" })).toContainText("Based on November 2026");
+  // and the headline is true for that month
+  const status = (unit: string) => data.monthly.find((r) => r.month === "2026-11" && r.unit_name === unit)!.status;
+  expect(["Jamuna", "Padma"].map(status)).toEqual(["Act now", "Watch"]);
+});
+
+test("no unit shares the grey used for plans and averages", async ({ page }) => {
+  const swatch = (name: string) => page.locator(".legend li", { hasText: new RegExp(`^${name}$`) }).first().locator("i").evaluate((e) => getComputedStyle(e).backgroundColor);
+  const planned = await swatch("Planned"), units = await Promise.all(data.units.map(swatch));
+  await open(page, "Inside Jamuna");
+  const average = await swatch("Average of other units");
+  expect(new Set([...units, planned, average]).size).toBe(6);
+  for (const c of units) { const v = c.match(/\d+/g)!.map(Number); expect(Math.max(...v) - Math.min(...v)).toBeGreaterThan(60); }      // a real colour, not a grey
 });
 
 test("ring charts show each unit's share of the six-month total", async ({ page }) => {
@@ -186,6 +226,18 @@ test("animations wait for the page to be ready, then always finish", async ({ pa
     await open(page, name);
     await expect(page.locator("main")).not.toHaveAttribute("data-hold", "");
     await expect.poll(() => page.evaluate(() => document.getAnimations().filter((x) => x.playState !== "finished").length)).toBe(0);
+  }
+});
+
+test("every chart is fully drawn within half a second", async ({ page }) => {
+  for (const name of ["Inside Jamuna", "Overview", "Pay checks"]) {
+    await open(page, name);
+    const slowest = await page.evaluate(() => {
+      document.querySelectorAll("[data-wait]").forEach((e) => e.removeAttribute("data-wait"));      // count the charts further down too
+      return Math.max(...document.getAnimations().filter((a) => a instanceof CSSAnimation).map((a) => Number(a.effect!.getComputedTiming().endTime)));
+    });
+    expect(slowest).toBeGreaterThan(0);
+    expect(slowest).toBeLessThanOrEqual(500);
   }
 });
 

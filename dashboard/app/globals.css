@@ -70,10 +70,18 @@ a { color: #17598a; }
 .middle { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1.2; pointer-events: none; } .middle span { font-size: .76rem; color: var(--soft); }
 .donut ul { list-style: none; padding: 0; flex: 1; min-width: 0; font-size: .86rem; } .donut li { display: flex; align-items: center; gap: 7px; margin: 0; padding: 4px 0; } .donut li i { width: 10px; height: 10px; border-radius: 3px; } .donut li b { margin-left: auto; }
 /* The first chart grows to match the list beside it */
-.board .card:has(> .fill) { display: flex; flex-direction: column; } .fill { position: relative; flex: 1; min-height: 420px; max-height: 690px; }
+.board .card:has(> .fill) { display: flex; flex-direction: column; } .fill { position: relative; flex: 1; min-height: 420px; max-height: 900px; }
 .fill > figure { position: absolute; inset: 0; display: flex; flex-direction: column; } .fill .recharts-responsive-container { flex: 1; min-height: 0; }
-.actions { list-style: none; padding: 0; } .actions li { display: flex; align-items: center; gap: 14px; margin: 0; padding: 11px 0; border-top: 1px solid #eef1f3; line-height: 1.35; }
-.actions li:first-child { border-top: 0; } .owner { display: block; margin-top: 3px; font-size: .9rem; font-weight: 600; color: var(--brand); } .figure { flex: 0 0 112px; text-align: center; background: var(--tint); color: var(--brand); border-radius: 8px; padding: 10px 4px; font-size: 1.08rem; }
+/* Actions: plain rows. Size and space set the order of importance, not boxes; red is kept for the first three numbers */
+.actions { list-style: none; padding: 0; } .actions li { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; margin: 0; padding: 16px 0; border-top: 1px solid #eef1f3; line-height: 1.4; } .actions li:first-child { border-top: 0; }
+.actions li > div > b { font-weight: 600; } .actions p { margin: 3px 0 0; font-size: .88rem; color: var(--soft); } .actions mark { background: none; color: var(--ink); font-weight: 600; }
+.figure { font-size: .76rem; line-height: 1.35; color: var(--soft); } .figure b { display: block; font-size: 1.4rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; color: var(--red); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.owner { display: block; margin-top: 5px; font-size: .82rem; color: var(--soft); } .owner time { color: var(--ink); white-space: nowrap; }
+.nextbox { border-top: 1px solid var(--line); padding-top: 16px; } .nextbox h3 { margin: 0; font-size: .88rem; font-weight: 600; color: var(--soft); }
+.nextbox .actions li { padding: 12px 0; font-size: .92rem; } .nextbox .figure b { font-size: 1.1rem; color: var(--ink); }
+.more { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 10px; padding: 6px 0; font: inherit; font-size: .9rem; font-weight: 600; color: var(--brand); background: none; border: 0; cursor: pointer; } .more:hover { text-decoration: underline; text-underline-offset: 4px; }
+.more i { width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); } .more[aria-expanded="true"] i { margin-top: 4px; transform: rotate(225deg); }
+.asof { font-size: .85rem; font-weight: 400; color: var(--soft); white-space: nowrap; } h2 .asof { display: inline-block; margin-left: 6px; } h1 + .asof { margin: 0 0 6px; }
 .ubar { display: grid; grid-template-columns: 76px 1fr 48px; gap: 8px; align-items: center; height: 27px; font-size: .84rem; }
 .ubar > span { color: var(--soft); } .ubar b { text-align: right; font-variant-numeric: tabular-nums; }
 .track { position: relative; height: 100%; } .track i { position: absolute; top: 6px; height: 15px; border-radius: 0 3px 3px 0; }
@@ -104,17 +112,17 @@ footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #dfe4e8; col
 [data-focus="Padma"] .u.u-Padma, [data-focus="Meghna"] .u.u-Meghna, [data-focus="Jamuna"] .u.u-Jamuna, [data-focus="Karnaphuli"] .u.u-Karnaphuli { opacity: 1 !important; }
 [data-focus="Padma"] .front.front-Padma, [data-focus="Meghna"] .front.front-Meghna, [data-focus="Jamuna"] .front.front-Jamuna, [data-focus="Karnaphuli"] .front.front-Karnaphuli { opacity: 1; }
 
-/* Motion: shapes only, never text. Off for anyone who asks their device for less motion. */
+/* Motion: shapes only, never text. Every chart is complete within half a second, so none looks half-drawn. Off for anyone who asks their device for less motion. */
 @property --sweep { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
 @media (prefers-reduced-motion: no-preference) {
-  .recharts-line-curve { animation: draw 1s ease-out; }
-  .recharts-line-dot, .recharts-scatter-symbol { animation: appear .4s ease-out .8s backwards; }
-  .recharts-bar-rectangle { transform-box: fill-box; transform-origin: bottom; animation: grow-up .7s ease-out; }
-  .upper .recharts-bar-rectangle { animation: grow-up .4s ease-out .6s backwards; }
+  .recharts-line-curve { animation: draw .45s ease-out; }
+  .recharts-line-dot, .recharts-scatter-symbol { animation: appear .15s ease-out .3s backwards; }
+  .recharts-bar-rectangle { transform-box: fill-box; transform-origin: bottom; animation: grow-up .35s ease-out; }
+  .upper .recharts-bar-rectangle { animation: grow-up .2s ease-out .25s backwards; }
   .ranked .recharts-bar-rectangle { transform-origin: left; animation-name: grow-right; }
-  .track i { transform-origin: left; animation: grow-right .7s ease-out; transition: left .6s ease, width .6s ease; }
-  .dial { animation: dial .9s ease-out; transition: stroke-dasharray .6s ease; }
-  .ring .recharts-surface { mask-image: conic-gradient(#000 var(--sweep), transparent 0); animation: sweep .9s ease-out; }
+  .track i { transform-origin: left; animation: grow-right .35s ease-out; transition: left .35s ease, width .35s ease; }
+  .dial { animation: dial .4s ease-out; transition: stroke-dasharray .35s ease; }
+  .ring .recharts-surface { mask-image: conic-gradient(#000 var(--sweep), transparent 0); animation: sweep .4s ease-out; }
   .u, .front { transition: opacity .45s ease; } .front, .front * { animation: none !important; }
   [data-hold] * { animation-play-state: paused !important; }
   [data-wait], [data-wait] *, [data-still] * { animation: none !important; }
