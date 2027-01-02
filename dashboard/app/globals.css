@@ -70,7 +70,7 @@ a { color: #17598a; }
 .middle { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1.2; pointer-events: none; } .middle span { font-size: .76rem; color: var(--soft); }
 .donut ul { list-style: none; padding: 0; flex: 1; min-width: 0; font-size: .86rem; } .donut li { display: flex; align-items: center; gap: 7px; margin: 0; padding: 4px 0; } .donut li i { width: 10px; height: 10px; border-radius: 3px; } .donut li b { margin-left: auto; }
 /* The first chart grows to match the list beside it */
-.board .card:has(> .fill) { display: flex; flex-direction: column; } .fill { position: relative; flex: 1; min-height: 420px; max-height: 900px; }
+.board .card:has(> .fill) { display: flex; flex-direction: column; } .fill { position: relative; flex: 1; min-height: 420px; }
 .fill > figure { position: absolute; inset: 0; display: flex; flex-direction: column; } .fill .recharts-responsive-container { flex: 1; min-height: 0; }
 /* Actions: plain rows. Size and space set the order of importance, not boxes; red is kept for the first three numbers */
 .actions { list-style: none; padding: 0; } .actions li { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; margin: 0; padding: 16px 0; border-top: 1px solid #eef1f3; line-height: 1.4; } .actions li:first-child { border-top: 0; }

@@ -129,8 +129,11 @@ test("three first actions, and the button shows four next ones, each with an own
     await page.getByRole("button", { name: "View 4 more actions" }).click();
     await expect(next.last()).toBeVisible();
     if (page.viewportSize()!.width > 900) {      // the chart stretches with the list, leaving no empty space under it
-      const [card, chart] = await page.locator(".card:has(> .fill), .fill").evaluateAll((all) => all.map((e) => e.getBoundingClientRect().bottom));
-      expect(card - chart).toBeLessThan(20);
+      for (const spacing of ["normal", "0.08em"]) {      // the second stands in for devices with a wider font
+        await page.addStyleTag({ content: `.actions { letter-spacing: ${spacing}; }` });
+        const [card, chart] = await page.locator(".card:has(> .fill), .fill").evaluateAll((all) => all.map((e) => e.getBoundingClientRect().bottom));
+        expect(card - chart).toBeLessThan(20);
+      }
     }
     await page.waitForTimeout(300);
     await page.getByRole("button", { name: "View less" }).click();
@@ -234,7 +237,9 @@ test("every chart is fully drawn within half a second", async ({ page }) => {
     await open(page, name);
     const slowest = await page.evaluate(() => {
       document.querySelectorAll("[data-wait]").forEach((e) => e.removeAttribute("data-wait"));      // count the charts further down too
-      return Math.max(...document.getAnimations().filter((a) => a instanceof CSSAnimation).map((a) => Number(a.effect!.getComputedTiming().endTime)));
+      // read from the styles, so it does not matter whether an animation has already ended
+      const seconds = (v: string) => Math.max(...v.split(",").map(parseFloat));
+      return 1000 * Math.max(...[...document.querySelectorAll("figure *, .dial")].map((e) => getComputedStyle(e)).filter((s) => s.animationName !== "none").map((s) => seconds(s.animationDuration) + seconds(s.animationDelay)));
     });
     expect(slowest).toBeGreaterThan(0);
     expect(slowest).toBeLessThanOrEqual(500);
