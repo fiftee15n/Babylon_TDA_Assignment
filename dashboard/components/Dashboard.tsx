@@ -44,7 +44,7 @@ function Choice<T extends string>({ label, options, value, onChange, show = (o) 
 }
 
 function Table({ head, rows, numeric = [], label, size = "" }: {
-  head: string[]; rows: (string | number)[][]; numeric?: number[]; label: string; size?: "" | "full" | "full wordy";
+  head: string[]; rows: (string | number)[][]; numeric?: number[]; label: string; size?: "" | "full" | "full wordy" | "fit";
 }) {
   const cls = (i: number) => (numeric.includes(i) ? "n" : undefined);
   return (
@@ -311,12 +311,12 @@ function PayChecks() {
           <p className="soft" style={{ marginTop: 12 }}>Why this is unlikely to be random error: absent days agree in all {num(k.reconciliation.employee_months_compared)} employee-months compared, and overtime agrees everywhere else apart from {k.reconciliation.ot_small_gaps} one-hour differences.</p></div>
       </section>
       <details><summary>See the cases (codes replace employee IDs)</summary>
-        <div className="grid2">
+        <div className="grid2 cases">
           <div><h3>Overtime paid above records</h3>
-            <Table label="Overtime cases" head={["Person", "Department", "Role", "Hours paid", "Recorded", "Difference"]} numeric={[3, 4, 5]}
+            <Table size="fit" label="Overtime cases" head={["Person", "Department", "Role", "Hours paid", "Recorded", "Difference"]} numeric={[3, 4, 5]}
               rows={data.otGaps.map((r) => [r.person, r.department, r.designation, num(r.ot_hours_paid, 1), num(r.ot_hours_recorded, 1), num(r.unsupported_hours, 1)])} /></div>
           <div><h3>IDs not in HR or attendance</h3>
-            <Table label="Unmatched IDs" head={["Code", "Months paid", "First", "Last", "Paid by"]} numeric={[1]}
+            <Table size="fit" label="Unmatched IDs" head={["Code", "Months paid", "First", "Last", "Paid by"]} numeric={[1]}
               rows={data.unmatchedIds.map((r) => [r.person, r.months_paid, monthName(r.first_month), monthName(r.last_month), r.payment_mode])} /></div>
         </div>
       </details>
