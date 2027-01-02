@@ -50,11 +50,12 @@ th { position: sticky; top: 0; background: var(--tint); font-weight: 600; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* The pay cases: every column fits, so these tables only scroll up and down */
 .cases { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
-.fit th, .fit td { white-space: nowrap; padding: 8px 10px; }
+.fit th, .fit td { padding: 8px 10px; }
+.fit th.n { white-space: normal; }
 /* Side by side, the long table takes its height from the short one, so both end on the same line */
 @media (min-width: 1181px) { .cases > :first-child { display: flex; flex-direction: column; height: 0; min-height: 100%; } .cases > :first-child .scroll { flex: 1; min-height: 0; } }
 @media (max-width: 1180px) { .cases { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 640px) { .fit[aria-label="Overtime cases"] :is(th, td):nth-child(2) { display: none; } .fit table { font-size: .72rem; } .fit th, .fit td { padding: 7px 3px; white-space: normal; } .fit th:first-child, .fit td:first-child { padding-left: 8px; } .fit th:last-child, .fit td:last-child { padding-right: 8px; } .fit th { vertical-align: bottom; } }
+@media (max-width: 640px) { .fit[aria-label="Overtime cases"] :is(th, td):nth-child(2) { display: none; } .fit table { font-size: .72rem; } .fit th, .fit td { padding: 7px 3px; } .fit th:first-child, .fit td:first-child { padding-left: 8px; } .fit th:last-child, .fit td:last-child { padding-right: 8px; } .fit th { vertical-align: bottom; } }
 input[type="range"] { width: 100%; accent-color: var(--brand); }
 details { margin-top: 24px; } summary { cursor: pointer; font-weight: 600; margin-bottom: 12px; }
 a { color: #17598a; }

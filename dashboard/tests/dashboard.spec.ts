@@ -103,10 +103,13 @@ test("the footer gives the name and data period on every page", async ({ page })
 test("the pay case tables need no sideways scrolling", async ({ page }) => {
   await open(page, "Pay checks");
   await page.getByText("See the cases").click();
-  for (const name of ["Overtime cases", "Unmatched IDs"]) {
-    const table = page.getByRole("region", { name });
-    await expect(table).toBeVisible();
-    expect(await table.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+  for (const spacing of ["normal", "0.08em"]) {      // the second stands in for devices with a wider font
+    await page.addStyleTag({ content: `.fit { letter-spacing: ${spacing}; }` });
+    for (const name of ["Overtime cases", "Unmatched IDs"]) {
+      const table = page.getByRole("region", { name });
+      await expect(table).toBeVisible();
+      expect(await table.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+    }
   }
   if (page.viewportSize()!.width > 1180) {      // side by side, both end on the same line
     const [a, b] = await page.locator(".cases .scroll").evaluateAll((all) => all.map((e) => e.getBoundingClientRect().bottom));

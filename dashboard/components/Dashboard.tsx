@@ -313,11 +313,11 @@ function PayChecks() {
       <details><summary>See the cases (codes replace employee IDs)</summary>
         <div className="grid2 cases">
           <div><h3>Overtime paid above records</h3>
-            <Table size="fit" label="Overtime cases" head={["Person", "Department", "Role", "Hours paid", "Recorded", "Difference"]} numeric={[3, 4, 5]}
+            <Table size="fit" label="Overtime cases" head={["Person", "Department", "Role", "Hours paid", "Recorded", "Extra"]} numeric={[3, 4, 5]}
               rows={data.otGaps.map((r) => [r.person, r.department, r.designation, num(r.ot_hours_paid, 1), num(r.ot_hours_recorded, 1), num(r.unsupported_hours, 1)])} /></div>
           <div><h3>IDs not in HR or attendance</h3>
             <Table size="fit" label="Unmatched IDs" head={["Code", "Months paid", "First", "Last", "Paid by"]} numeric={[1]}
-              rows={data.unmatchedIds.map((r) => [r.person, r.months_paid, monthName(r.first_month), monthName(r.last_month), r.payment_mode])} /></div>
+              rows={data.unmatchedIds.map((r) => [r.person, r.months_paid, monthName(r.first_month, "short"), monthName(r.last_month, "short"), r.payment_mode])} /></div>
         </div>
       </details>
     </>
