@@ -190,4 +190,4 @@ The PDF is saved from PowerPoint by hand.
 
 ## Use of AI
 
-I used Claude Code, an AI assistant, to help explore the data and to write the code, tests, dashboard, slides and this document. I chose the approach and tools, and I am responsible for the results.
+I used Claude Code, an AI assistant, to support this project. It assisted with data exploration, writing the code and test cases, and drafting this document. I sketched the initial dashboard layout, then developed and refined it with Claude's assistance. I also defined the content of the slides and developed them with Claude based on my instructions. I chose the approach and tools, and I take full responsibility for the results.
