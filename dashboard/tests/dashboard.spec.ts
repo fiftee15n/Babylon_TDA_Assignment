@@ -158,6 +158,11 @@ test("the headline and the actions say which month they are based on, whatever m
   expect(["Jamuna", "Padma"].map(status)).toEqual(["Act now", "Watch"]);
 });
 
+test("the payroll chart says what November would be without the questioned pay", async ({ page }) => {
+  const card = page.locator(".card", { has: page.getByRole("heading", { name: "Jamuna's output fell much faster than its payroll" }) });
+  await expect(card).toContainText("Payroll includes the questioned pay. Without it, November would be about 94.");
+});
+
 test("no unit shares the grey used for plans and averages", async ({ page }) => {
   const swatch = (name: string) => page.locator(".legend li", { hasText: new RegExp(`^${name}$`) }).first().locator("i").evaluate((e) => getComputedStyle(e).backgroundColor);
   const planned = await swatch("Planned"), units = await Promise.all(data.units.map(swatch));

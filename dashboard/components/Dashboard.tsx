@@ -203,9 +203,9 @@ function Overview() {
       <div className="board two even">
         <div className="card"><h2>Planned and produced pieces in {monthName(month)}</h2>
           <MonthBars month={month} /></div>
-        <div className="card"><h2>Jamuna&apos;s output fell, but its payroll did not</h2>
+        <div className="card"><h2>Jamuna&apos;s output fell much faster than its payroll</h2>
           <OutputAndPayroll />
-          <p className="soft" style={{ margin: "6px 0 0" }}>June = 100. Payroll includes the questioned pay.</p></div>
+          <p className="soft" style={{ margin: "6px 0 0" }}>June = 100. Payroll includes the questioned pay. Without it, November would be about {num(k.jamuna_payroll_index_nov_matched)}.</p></div>
         <div className="card"><h2>Overtime and rework rose together at Jamuna</h2>
           <OvertimeAndRework />
           <p className="soft" style={{ margin: "6px 0 0" }}>One dot per unit per month. This shows a pattern, not proof of cause.</p></div>

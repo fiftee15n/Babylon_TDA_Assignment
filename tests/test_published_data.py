@@ -105,7 +105,11 @@ def test_headline_claims_are_true():
     others = m.drop("U3", level="unit")
     assert others.output_vs_plan.min() > .95 and others.rework_rate.max() < .035, "'broadly stable'"
     index = pd.DataFrame(WEB["jamunaIndex"])
-    assert index.payroll.min() >= 100 and index.output.iloc[-1] < 80, "'output fell, but its payroll did not'"
+    matched = K["jamuna_payroll_index_nov_matched"]
+    assert index.output.iloc[-1] < 80 and index.payroll.iloc[-1] > 100 and round(matched) == 94, "'output fell much faster than its payroll', with or without the questioned pay"
+    j = read("unit_monthly").set_index(["unit", "month"]).loc["U3"]
+    share = (j.unmatched_pay_bdt + j.unsupported_ot_bdt)["2026-11"] / (j.pay_cost_per_piece * j.produced_pcs)["2026-11"]
+    assert index.payroll.iloc[-1] * (1 - share) == pytest.approx(matched, abs=.01)
     assert K["exceptions_outside_jamuna"] == 0 and K["unmatched_all_cash"]
     assert abs(K["sewing_leaver_ot"] - K["sewing_stayer_ot"]) < .1
 

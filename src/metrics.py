@@ -163,6 +163,7 @@ def headline_numbers(monthly, daily, data, checks, leaver_table):
     doubtful = checks["unmatched"].query("month == '2026-11'")
     k["jamuna_ot_cost_per_piece_nov_matched"] = float((last.ot_pay_bdt - doubtful.ot_amount.sum() - last.unsupported_ot_bdt) / last.produced_pcs)
     k["jamuna_pay_cost_per_piece_nov_matched"] = float((last.net_pay_bdt - last.unmatched_pay_bdt - last.unsupported_ot_bdt) / last.produced_pcs)
+    k["jamuna_payroll_index_nov_matched"] = float((last.net_pay_bdt - last.unmatched_pay_bdt - last.unsupported_ot_bdt) / first.net_pay_bdt * 100)      # June = 100
     k["jamuna_payroll_change"] = float(last.net_pay_bdt / first.net_pay_bdt - 1)
     k["jamuna_output_change"] = float(last.produced_pcs / first.produced_pcs - 1)
     k["jamuna_leavers_sewing"] = int(jl.query("department == 'Sewing'").leavers.sum())
