@@ -151,7 +151,7 @@ test("three first actions, and the button shows four next ones, each with an own
 
 test("the headline and the actions say which month they are based on, whatever month is chosen", async ({ page }) => {
   await page.getByRole("group", { name: "Month" }).getByRole("button", { name: "Oct" }).click();
-  await expect(page.locator("h1 + .asof")).toHaveText("Based on November 2026");
+  await expect(page.locator("h1 + .asof")).toHaveText("Unit status as of November 2026");
   await expect(page.getByRole("heading", { name: "Where to act first" })).toContainText("Based on November 2026");
   // and the headline is true for that month
   const status = (unit: string) => data.monthly.find((r) => r.month === "2026-11" && r.unit_name === unit)!.status;

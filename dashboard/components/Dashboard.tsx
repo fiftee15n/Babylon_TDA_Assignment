@@ -9,7 +9,7 @@ type Tab = (typeof TABS)[number];
 const BADGE = { "Act now": ["act", "●"], Watch: ["watch", "▲"], Stable: ["stable", "✓"] } as const;
 const million = (v: number) => `BDT ${(v / 1e6).toFixed(2)} million`;
 const bdt = (v: number) => `BDT ${num(v)}`;
-const LATEST = `Based on ${monthName(data.months[data.months.length - 1])} 2026`;      // the headline and the actions do not follow the month buttons
+const LATEST = `${monthName(data.months[data.months.length - 1])} 2026`;      // the headline and the actions do not follow the month buttons
 const jamuna = monthly.filter((r) => r.unit_name === "Jamuna");
 
 const PAY_SERIES: Series[] = [{ key: "unmatched", label: "IDs not in HR or attendance", colour: "#8f1d1d" }, { key: "overtime", label: "Overtime above attendance records", colour: "#ee8a7d" }];
@@ -172,7 +172,7 @@ function Overview() {
           <div className="fill" data-still={more === null ? undefined : ""}><Trend /></div>
         </div>
         <div className="card">
-          <h2>Where to act first <span className="asof">{LATEST}</span></h2>
+          <h2>Where to act first <span className="asof">Based on {LATEST}</span></h2>
           <ActionList items={actions} />
           <div id="next-actions" className="nextbox" hidden={!more}>
             <h3>Next</h3>
@@ -477,7 +477,7 @@ export default function Dashboard() {
   return (
     <main data-hold="">
       <h1>Jamuna needs action now. Padma needs watching.</h1>
-      <p className="asof">{LATEST}</p>
+      <p className="asof">Unit status as of {LATEST}</p>
       <p>June to November 2026. Jamuna&apos;s output fell from <b>{pct(k.jamuna_output_vs_plan_jun, 1)}</b> to <b>{pct(k.jamuna_output_vs_plan_nov, 1)}</b> of plan, it had <b>{k.safety_by_unit.U3} safety incidents</b>, and <b>{million(k.questioned_pay_bdt)}</b> of its pay does not match HR or attendance records. Padma&apos;s output has slipped every month, from {pct(k.padma_output_jun, 1)} to {pct(k.padma_output_nov, 1)}. Meghna and Karnaphuli are broadly stable.</p>
       <div className="tabs" role="tablist" aria-label="Sections" onKeyDown={move}>
         {TABS.map((t) => <button key={t} id={`tab-${t}`} type="button" role="tab" aria-selected={t === tab} aria-controls="panel" tabIndex={t === tab ? 0 : -1} onClick={() => setTab(t)}>{t}</button>)}
